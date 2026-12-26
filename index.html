@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#ff7eb9" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>SummerOS ✿ Life Curriculum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Gaegu:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff6bae; --pink-soft:#ffb8dc; --pink-pale:#fff0f8;
+  --cyan:#52e5ff; --cyan-deep:#20b9e8; --cyan-pale:#e9fcff;
+  --coral:#ff866c; --yellow:#fff07a; --cream:#fffdf6;
+  --gold:#d6a04c; --cocoa:#7a4b2a; --denim:#5b7fa6;
+  --ink:#4a2644; --ink-soft:#7b5474;
+  --win-bg:#fff9fd; --win-border:#ff7eb9;
+  --shadow-hard:3px 3px 0 rgba(255,105,180,.45);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%; margin:0; overflow:hidden; font-family:'Baloo 2',cursive,system-ui; color:var(--ink); background:#7de6ff;}
+.hand{font-family:'Gaegu',cursive;}
+.pix{font-family:'Silkscreen',monospace;}
+
+/* ---------- AUTH SCREEN ---------- */
+#authScreen{
+  position:fixed; inset:0; z-index:20000; display:grid; place-items:center; overflow:hidden;
+  background:
+    radial-gradient(circle at 15% 20%, #fff8 0 6%, transparent 24%),
+    radial-gradient(circle at 85% 15%, #fff07a99 0 8%, transparent 26%),
+    radial-gradient(circle at 80% 80%, #ff6bae88 0 10%, transparent 45%),
+    radial-gradient(circle at 18% 80%, #52e5ff99 0 12%, transparent 46%),
+    linear-gradient(180deg,#8deeff 0%,#5edcff 32%,#9df4ff 56%,#ffe0f0 78%,#ffd1b8 100%);
+}
+#authScreen.hidden{display:none;}
+.auth-float{position:absolute; font-size:34px; opacity:.8; animation:floaty 7s ease-in-out infinite; pointer-events:none; filter:drop-shadow(0 4px 8px rgba(255,90,170,.35));}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-18px) rotate(6deg);}}
+.auth-card{
+  position:relative; z-index:2; width:min(400px, calc(100vw - 24px)); max-height:calc(100vh - 24px); overflow-y:auto;
+  background:#fff9fd; border:3px solid #ff7eb9; border-radius:22px;
+  box-shadow:6px 6px 0 rgba(255,105,180,.45), 0 24px 60px rgba(150,30,90,.35), inset 0 0 0 3px #fff;
+  padding:18px 18px 16px;
+}
+.auth-card::-webkit-scrollbar{width:8px;} .auth-card::-webkit-scrollbar-thumb{background:#ffb0d8; border-radius:8px;}
+.auth-logo{text-align:center; margin-bottom:6px;}
+.auth-logo h1{font-size:30px; margin:0; color:#e0449b; letter-spacing:.5px; text-shadow:2px 2px 0 #ffe0f0;}
+.auth-logo p{margin:2px 0 0; font-family:'Gaegu',cursive; font-size:16px; color:#8b5a80;}
+.auth-tabs{display:flex; gap:6px; margin:10px 0 12px;}
+.auth-tab{flex:1; padding:8px; border-radius:12px; border:2px solid #ffb0d8; background:#fff; font-family:inherit; font-weight:800; font-size:13px; color:#b3307a; cursor:pointer;}
+.auth-tab.on{background:linear-gradient(180deg,#ff9fd1,#ff5fa8); color:#fff; border-color:#d43f8d; box-shadow:0 3px 0 #b72e78;}
+.auth-field{margin-bottom:9px;}
+.auth-field label{display:block; font-weight:700; font-size:12px; color:#9c3d7b; margin-bottom:3px; padding-left:4px;}
+.auth-field input, .auth-field select{width:100%; font-family:inherit; font-size:14px; padding:8px 11px; border-radius:12px; border:2px solid #ffb0d8; background:#fff; outline:none; color:var(--ink);}
+.auth-field input:focus, .auth-field select:focus{border-color:#21b8e6; box-shadow:0 0 0 3px rgba(82,229,255,.3);}
+.avatar-pick{display:flex; flex-wrap:wrap; gap:5px;}
+.avatar-pick button{font-size:20px; width:38px; height:38px; border-radius:12px; border:2px solid #ffc3e3; background:#fff; cursor:pointer; padding:0; line-height:1;}
+.avatar-pick button.on{background:#ffe3f2; border-color:#ff5fa8; box-shadow:0 0 0 2px #ff5fa8 inset; transform:scale(1.08);}
+.auth-submit{width:100%; margin-top:6px; padding:10px; font-size:15px; border-radius:14px; border:2px solid #d43f8d; background:linear-gradient(180deg,#ff9fd1,#ff5fa8); color:#fff; font-weight:800; font-family:inherit; cursor:pointer; box-shadow:0 4px 0 #b72e78; text-shadow:0 1px 0 rgba(120,0,60,.4);}
+.auth-submit:active{transform:translateY(2px); box-shadow:0 2px 0 #b72e78;}
+.auth-err{color:#d6206b; font-size:12px; font-weight:700; min-height:16px; margin-top:5px; text-align:center;}
+.auth-note{font-size:10.5px; color:#a97f9c; text-align:center; margin-top:8px; line-height:1.3;}
+
+/* ---------- DESKTOP ---------- */
+#desktop{
+  position:fixed; inset:0; overflow:hidden; display:none;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.75) 0 4%, transparent 18%),
+    radial-gradient(circle at 85% 12%, rgba(255,240,122,.65) 0 6%, transparent 24%),
+    radial-gradient(circle at 78% 78%, rgba(255,107,174,.55) 0 10%, transparent 42%),
+    radial-gradient(circle at 20% 82%, rgba(82,229,255,.7) 0 12%, transparent 45%),
+    linear-gradient(180deg,#8deeff 0%,#5edcff 30%,#8ff3ff 55%,#ffe0f0 78%,#ffd1b8 100%);
+  user-select:none;
+}
+#desktop.on{display:block;}
+#bg-art{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+#scanlines{position:fixed; inset:0; pointer-events:none; z-index:9000; opacity:.14; background:repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 1px, transparent 1px 3px); mix-blend-mode:soft-light;}
+#halation{position:fixed; inset:0; pointer-events:none; z-index:8999; background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.28), transparent 60%); box-shadow:inset 0 0 90px rgba(255,150,210,.35);}
+
+/* ---------- ICONS ---------- */
+#icons{
+  position:absolute; top:12px; left:8px; z-index:5; width:172px;
+  display:grid; grid-template-columns:repeat(2, 80px); gap:6px 4px;
+  max-height:calc(100vh - 62px); overflow-y:auto; scrollbar-width:none; padding-bottom:10px;
+}
+#icons::-webkit-scrollbar{display:none;}
+.desk-icon{width:78px; text-align:center; cursor:pointer; transition:transform .15s cubic-bezier(.34,1.56,.64,1);}
+.desk-icon:hover{transform:scale(1.07) rotate(-2deg);}
+.desk-icon:active{transform:scale(.94);}
+.desk-icon .bubble{
+  width:42px; height:42px; margin:0 auto 2px; border-radius:50%; display:grid; place-items:center; font-size:20px;
+  background:radial-gradient(circle at 30% 25%, #fff 0 18%, var(--pink-pale) 45%, #ffc4e1 100%);
+  border:2px solid #fff; outline:1.5px solid rgba(255,107,174,.65);
+  box-shadow:0 4px 10px rgba(255,90,170,.35), inset 0 2px 4px #fff;
+}
+.desk-icon.alt .bubble{
+  background:radial-gradient(circle at 30% 25%, #fff 0 18%, #dffbff 45%, #86ecff 100%);
+  outline-color:rgba(32,185,232,.7); box-shadow:0 4px 10px rgba(32,185,232,.35), inset 0 2px 4px #fff;
+}
+.desk-icon .lbl{
+  font-size:10.5px; font-weight:800; line-height:1.05; color:#fff; letter-spacing:.1px;
+  text-shadow:1px 1px 0 #d63f8e, -1px -1px 0 #d63f8e, 1px -1px 0 #d63f8e, -1px 1px 0 #d63f8e, 0 2px 5px rgba(120,30,80,.6);
+  word-break:break-word;
+}
+
+/* ---------- WINDOWS ---------- */
+.os-window{
+  position:absolute; z-index:10; min-width:290px; max-width:min(470px, calc(100vw - 12px));
+  background:var(--win-bg); border:2.5px solid var(--win-border); border-radius:14px 14px 10px 10px;
+  box-shadow:4px 4px 0 rgba(255,105,180,.4), 0 14px 36px rgba(255,80,170,.28), 0 0 0 2px #fff inset;
+  display:flex; flex-direction:column; overflow:hidden; animation:popIn .18s ease-out;
+}
+@keyframes popIn{from{opacity:.4; transform:scale(.94);} to{opacity:1; transform:scale(1);}}
+.os-window.hidden{display:none;}
+.os-window.maximized{left:4px !important; top:4px !important; width:calc(100vw - 8px) !important; max-width:none !important; height:calc(100vh - 48px) !important; max-height:none !important; border-radius:10px;}
+.win-titlebar{
+  height:32px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:0 7px 0 10px;
+  cursor:grab; touch-action:none;
+  background:linear-gradient(90deg,#ff8ec7 0%,#ff9fd2 45%,#62e3ff 100%);
+  color:#fff; font-weight:800; font-size:13px; border-bottom:2px solid #fff;
+  text-shadow:1px 1px 0 rgba(140,30,95,.55);
+}
+.win-titlebar:active{cursor:grabbing;}
+.win-title{display:flex; align-items:center; gap:6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+.win-controls{display:flex; gap:3px;}
+.win-btn{
+  width:21px; height:21px; border-radius:6px; border:1.5px solid #fff;
+  background:linear-gradient(180deg,#fff5fb,#ffd0e8); color:#c73886; font-weight:900; font-size:11px; line-height:1;
+  display:grid; place-items:center; cursor:pointer; padding:0; box-shadow:0 1px 0 rgba(140,30,95,.3);
+}
+.win-btn:hover{background:#fff; transform:translateY(-1px);}
+.win-btn.close{background:linear-gradient(180deg,#ffd9e8,#ff89b5); color:#fff;}
+.win-body{padding:11px 12px 13px; overflow-y:auto; max-height:min(70vh, 580px); font-size:13px; line-height:1.4; user-select:text;}
+.win-body::-webkit-scrollbar{width:9px;}
+.win-body::-webkit-scrollbar-track{background:#ffeaf5; border-radius:8px;}
+.win-body::-webkit-scrollbar-thumb{background:linear-gradient(#ff8ac6,#6fe3ff); border-radius:8px; border:1.5px solid #fff;}
+
+/* ---------- ELEMENTS ---------- */
+.pixel-title{font-family:'Silkscreen',monospace; font-size:11px; letter-spacing:.3px; color:#d6338a; margin:0 0 6px; display:flex; align-items:center; gap:5px;}
+.sub{font-size:12px; color:var(--ink-soft); margin:2px 0 8px; font-family:'Gaegu',cursive; font-size:15px; line-height:1.25;}
+.card{
+  background:linear-gradient(180deg,#fff 0%,#fff4fa 100%); border:1.5px solid #ffb1d8; border-radius:12px;
+  padding:9px 10px; margin-bottom:8px; box-shadow:0 2px 0 #ffd9ec;
+}
+.card.cyan{background:linear-gradient(180deg,#fff,#ecfcff); border-color:#8ce9ff; box-shadow:0 2px 0 #c9f5ff;}
+.card.yellow{background:linear-gradient(180deg,#fffef2,#fff7c8); border-color:#f5da68; box-shadow:0 2px 0 #fbeaa4;}
+.row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.row.wrap{flex-wrap:wrap;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:7px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.pill{display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; background:#ffe3f2; color:#c43284; border:1.5px solid #ffadd6;}
+.pill.cyan{background:#dffaff; color:#0c7fa8; border-color:#88e7ff;}
+.pill.yellow{background:#fff8c4; color:#8a6b00; border-color:#f0d95c;}
+.pill.green{background:#dfffef; color:#0b7a52; border-color:#87ebc4;}
+.pill.grey{background:#f1eaf4; color:#7a6486; border-color:#dccfe4;}
+button, .btn{
+  font-family:inherit; cursor:pointer; border-radius:10px; border:1.5px solid #d43f8d;
+  background:linear-gradient(180deg,#fff 0%,#ffd9ec 100%); color:#b52e79;
+  font-weight:800; font-size:12px; padding:5px 10px; box-shadow:0 2px 0 #e78cbd; transition:transform .08s;
+}
+button:active{transform:translateY(1px); box-shadow:0 1px 0 #e78cbd;}
+button.primary{border-color:#19a7d6; background:linear-gradient(180deg,#aef5ff 0%,#5ee1ff 100%); color:#07546e; box-shadow:0 2px 0 #1ea4d1;}
+button.hot{border-color:#d43f8d; background:linear-gradient(180deg,#ff9fd1 0%,#ff5fa8 100%); color:#fff; box-shadow:0 3px 0 #b72e78; text-shadow:0 1px 0 rgba(120,0,60,.35);}
+button.mini{padding:3px 7px; font-size:11px; border-radius:8px;}
+button:disabled{opacity:.45; cursor:default; pointer-events:none;}
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea{
+  font-family:inherit; font-size:13px; color:var(--ink); background:#fff; border:1.5px solid #ffaad5;
+  border-radius:10px; padding:5px 9px; outline:none; width:100%;
+}
+input:focus, select:focus, textarea:focus{border-color:#21b8e6; box-shadow:0 0 0 2.5px rgba(82,229,255,.32);}
+textarea{resize:vertical; min-height:56px;}
+label.chk{display:flex; align-items:flex-start; gap:8px; padding:5px 6px; border-radius:10px; cursor:pointer; transition:background .12s; font-size:13px; font-weight:600;}
+label.chk:hover{background:#ffe9f4;}
+label.chk input{accent-color:#ff5fa8; width:16px; height:16px; margin-top:2px; flex:0 0 auto;}
+label.chk.done{color:#a96c93; text-decoration:line-through;}
+.xpbar{height:13px; border-radius:999px; background:#ffe1f0; border:1.5px solid #ff9ed0; overflow:hidden; position:relative;}
+.xpbar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#ff6bae,#ffb86c,#52e5ff); transition:width .35s ease;}
+.progress-mini{height:9px; border-radius:99px; background:#ffe3f2; overflow:hidden; border:1px solid #ffacd6;}
+.progress-mini > i{display:block; height:100%; background:linear-gradient(90deg,#ff74b8,#6de5ff);}
+.badge{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; min-width:68px; padding:7px 5px; border-radius:14px; background:#fff; border:2px dashed #ff9ad0; font-size:10.5px; text-align:center; gap:2px;}
+.badge.locked{opacity:.38; filter:grayscale(.7);}
+.badge .emo{font-size:20px;}
+.swatch{height:22px; border-radius:7px; border:1.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.15);}
+.log-item{font-size:12px; padding:6px 8px; border-radius:10px; background:#fff; border-left:3.5px solid #ff7eb9; margin-bottom:5px; box-shadow:0 1px 3px rgba(255,120,180,.15);}
+.log-item.cyan{border-left-color:#20b9e8;}
+.tab-row{display:flex; gap:4px; margin-bottom:7px; flex-wrap:wrap;}
+.tab-row button.on{background:#ff6bae; color:#fff; border-color:#d43f8d; box-shadow:0 2px 0 #a8266b;}
+.avatar-box{
+  width:78px; height:78px; border-radius:18px; border:2.5px solid #fff; outline:2.5px solid #ff8ac6;
+  background:radial-gradient(circle at 50% 30%, #fff6fb, #ffd2eb 55%, #b8f4ff 100%);
+  display:grid; place-items:center; font-size:42px; flex:0 0 auto; box-shadow:0 5px 14px rgba(255,100,180,.3);
+}
+.habit-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center;}
+.habit-grid .day{font-size:9px; color:#a97f9c; font-weight:700;}
+.habit-grid .cell{height:24px; border-radius:7px; border:1.5px solid #ffc7e4; background:#fff; display:grid; place-items:center; font-size:10px; font-weight:800; color:#c43284;}
+.habit-grid .cell.h1{background:#ffe3f2;}
+.habit-grid .cell.h2{background:#ffc0e2;}
+.habit-grid .cell.h3{background:#ff8fc9; color:#fff;}
+.habit-grid .cell.h4{background:linear-gradient(135deg,#ff6bae,#52e5ff); color:#fff;}
+.quest{
+  display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:12px; margin-bottom:6px;
+  background:#fff; border:1.5px solid #ffc3e3; box-shadow:0 2px 0 #ffe0f0;
+}
+.quest.done{background:linear-gradient(180deg,#fff,#eafff6); border-color:#87ebc4; box-shadow:0 2px 0 #c6f7e3;}
+.quest .q-emo{font-size:20px; flex:0 0 auto;}
+.quest .q-txt{flex:1; font-size:12.5px; font-weight:700;}
+.quest .q-xp{font-size:10.5px; color:#c43284; font-weight:800;}
+.rank-strip{display:flex; gap:3px; margin-top:4px;}
+.rank-strip span{flex:1; height:5px; border-radius:99px; background:#ffe1f0;}
+.rank-strip span.on{background:linear-gradient(90deg,#ff6bae,#52e5ff);}
+
+/* ---------- TASKBAR ---------- */
+#taskbar{
+  position:fixed; left:0; right:0; bottom:0; height:42px; z-index:8000; display:flex; align-items:center; gap:5px; padding:0 6px;
+  background:linear-gradient(180deg,#ffd9ee 0%,#ff9fd2 45%,#6fe4ff 100%);
+  border-top:2px solid #fff; box-shadow:0 -4px 16px rgba(255,90,170,.35);
+}
+#startBtn{
+  height:30px; padding:0 12px; border-radius:10px; border:2px solid #fff;
+  background:linear-gradient(180deg,#fff 0%,#ffd0e8 60%,#ff9fd1 100%);
+  color:#b52877; font-weight:800; font-size:13px; display:flex; align-items:center; gap:5px; box-shadow:0 2px 0 #cf4a96; flex:0 0 auto;
+}
+#taskbar-tabs{display:flex; gap:4px; flex:1; overflow-x:auto; scrollbar-width:none; height:32px; align-items:center;}
+#taskbar-tabs::-webkit-scrollbar{display:none;}
+.task-tab{
+  height:27px; padding:0 10px; border-radius:9px; border:1.5px solid #fff; background:rgba(255,255,255,.72); color:#a72b74;
+  font-size:11.5px; font-weight:800; display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; flex:0 0 auto;
+  box-shadow:0 1px 2px rgba(140,30,95,.25);
+}
+.task-tab.active{background:#fff; border-color:#ff5fa8; box-shadow:0 0 0 1.5px #ff5fa8 inset;}
+#tray{display:flex; align-items:center; gap:5px; flex:0 0 auto; font-size:11px; font-weight:800; color:#fff; text-shadow:1px 1px 0 #b52c7a;}
+.tray-pill{background:rgba(255,255,255,.85); color:#b02878; border:1.5px solid #fff; border-radius:999px; padding:2px 8px; font-size:11px; text-shadow:none; display:flex; align-items:center; gap:3px;}
+#clockBox{font-family:'VT323','Silkscreen',monospace; font-size:17px; line-height:1; letter-spacing:.5px;}
+
+/* ---------- START MENU ---------- */
+#startMenu{
+  position:fixed; left:6px; bottom:46px; width:min(300px, calc(100vw - 12px)); z-index:8500;
+  background:#fff8fd; border:2.5px solid #ff6bae; border-radius:16px;
+  box-shadow:4px 4px 0 rgba(255,105,180,.45), 0 12px 30px rgba(130,20,80,.3);
+  padding:9px; display:none;
+}
+#startMenu.open{display:block; animation:popIn .14s ease-out;}
+.start-head{background:linear-gradient(90deg,#ff8ec7,#62e3ff); color:#fff; font-weight:800; padding:7px 10px; border-radius:11px; margin-bottom:7px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center;}
+.start-grid{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:7px; max-height:210px; overflow-y:auto;}
+.start-item{display:flex; align-items:center; gap:5px; padding:5px 6px; border-radius:9px; background:#fff; border:1.5px solid #ffc3e3; cursor:pointer; font-size:11.5px; font-weight:700;}
+.start-item:hover{background:#ffe8f5; border-color:#ff7eb9;}
+.start-foot{border-top:1.5px dashed #ffb3da; padding-top:7px; display:flex; gap:5px; flex-wrap:wrap;}
+
+/* ---------- TOASTS ---------- */
+#toasts{position:fixed; top:12px; right:12px; z-index:9500; display:flex; flex-direction:column; gap:6px; pointer-events:none;}
+.toast{
+  background:rgba(255,255,255,.95); border:2px solid #ff7eb9; color:#b42979; padding:7px 12px; border-radius:999px;
+  font-size:12.5px; font-weight:800; box-shadow:0 4px 14px rgba(255,80,170,.35);
+  animation:toastIn .2s ease-out, toastOut .3s ease-in 2.4s forwards;
+}
+@keyframes toastIn{from{opacity:0; transform:translateY(-8px) scale(.9);} to{opacity:1; transform:none;}}
+@keyframes toastOut{to{opacity:0; transform:translateY(-8px) scale(.92);}}
+
+@media (max-width:700px){
+  #icons{width:150px; grid-template-columns:repeat(2, 70px); top:8px; left:5px; gap:4px 3px;}
+  .desk-icon{width:68px;}
+  .desk-icon .bubble{width:36px; height:36px; font-size:17px;}
+  .desk-icon .lbl{font-size:9px;}
+  .os-window{max-width:calc(100vw - 8px); min-width:260px;}
+  .win-body{max-height:60vh;}
+  #tray .hide-sm{display:none;}
+  #clockBox{font-size:15px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen">
+  <span class="auth-float" style="top:8%; left:6%;">🌺</span>
+  <span class="auth-float" style="top:16%; right:8%; animation-delay:-2s;">🌴</span>
+  <span class="auth-float" style="bottom:14%; left:10%; animation-delay:-3.5s;">🐚</span>
+  <span class="auth-float" style="bottom:8%; right:12%; animation-delay:-1.2s;">🐬</span>
+  <span class="auth-float" style="top:46%; left:3%; animation-delay:-4s; font-size:24px;">✨</span>
+  <span class="auth-float" style="top:40%; right:4%; animation-delay:-2.7s; font-size:24px;">🌼</span>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>✿ SummerOS ✿</h1>
+      <p>the life curriculum that feels like summer</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tabSignup" onclick="authTab('signup')">Sign up</button>
+      <button class="auth-tab" id="tabLogin" onclick="authTab('login')">Log in</button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signupForm">
+      <div class="auth-field">
+        <label>What should we call you?</label>
+        <input type="text" id="suName" maxlength="20" placeholder="e.g. Bella" autocomplete="off">
+      </div>
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="suUser" maxlength="16" placeholder="e.g. summerbella" autocomplete="off">
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="suPass" maxlength="24" placeholder="something only you know">
+      </div>
+      <div class="auth-field">
+        <label>Birthday</label>
+        <input type="date" id="suBirth" value="2011-08-19">
+      </div>
+      <div class="auth-field">
+        <label>Pick your avatar</label>
+        <div class="avatar-pick" id="avatarPick"></div>
+      </div>
+      <div class="auth-field">
+        <label>Your vibe</label>
+        <select id="suVibe">
+          <option value="summer">☀️ Summer makes people feel</option>
+          <option value="y2k">🌺 Y2K tropical</option>
+          <option value="curl">🌀 Curl queen</option>
+          <option value="island">🏝️ Island daydream</option>
+          <option value="glow">✨ Soft glow</option>
+        </select>
+      </div>
+      <button class="auth-submit" onclick="doSignup()">Create my SummerOS ✿</button>
+      <div class="auth-err" id="signupErr"></div>
+    </div>
+
+    <!-- LOG IN -->
+    <div id="loginForm" style="display:none;">
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="liUser" maxlength="16" autocomplete="off" placeholder="your username">
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="liPass" maxlength="24" placeholder="your password">
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Enter SummerOS ✿</button>
+      <div class="auth-err" id="loginErr"></div>
+    </div>
+
+    <div class="auth-note">Everything is stored privately on this device only — no cloud, no sharing. Your body photos & measurements never leave your phone. 💗</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="desktop">
+  <svg id="bg-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="55%" stop-color="#ffe484" stop-opacity=".45"/><stop offset="100%" stop-color="#ffb86c" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="flowerGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffb8e0"/><stop offset="55%" stop-color="#ff6bae"/><stop offset="100%" stop-color="#ff866c"/>
+      </linearGradient>
+      <linearGradient id="plumGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff"/><stop offset="60%" stop-color="#ffe5f2"/><stop offset="100%" stop-color="#ffb8dc"/>
+      </linearGradient>
+    </defs>
+    <circle cx="1180" cy="130" r="190" fill="url(#sunGlow)"/>
+    <ellipse cx="260" cy="120" rx="180" ry="42" fill="#fff" opacity=".45"/>
+    <ellipse cx="1100" cy="220" rx="220" ry="48" fill="#fff" opacity=".35"/>
+    <g fill="none" stroke="#fff" stroke-width="2" opacity=".55">
+      <circle cx="360" cy="230" r="26"/><circle cx="340" cy="215" r="6" fill="#fff" stroke="none"/>
+      <circle cx="1330" cy="310" r="34"/><circle cx="1316" cy="292" r="8" fill="#fff" stroke="none"/>
+      <circle cx="1240" cy="540" r="18"/><circle cx="90" cy="560" r="22"/><circle cx="1160" cy="680" r="15"/>
+    </g>
+    <path d="M0,780 Q180,740 360,775 T720,770 T1080,780 T1440,760 L1440,900 L0,900 Z" fill="#fff" opacity=".35"/>
+    <path d="M0,810 Q240,770 480,805 T960,800 T1440,795 L1440,900 L0,900 Z" fill="#7ef0ff" opacity=".42"/>
+    <g transform="translate(1340,760) scale(1.25)">
+      <g fill="url(#flowerGrad)" opacity=".92">
+        <ellipse cx="0" cy="-34" rx="24" ry="34"/><ellipse cx="0" cy="-34" rx="24" ry="34" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-34" rx="24" ry="34" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="24" ry="34" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-34" rx="24" ry="34" transform="rotate(288)"/>
+      </g>
+      <circle cx="0" cy="0" r="12" fill="#fff07a"/>
+      <path d="M0,0 Q18,-16 34,-28" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="-28" r="5" fill="#fff"/>
+    </g>
+    <g transform="translate(105,705) scale(.9) rotate(18)">
+      <g fill="url(#flowerGrad)" opacity=".88">
+        <ellipse cx="0" cy="-32" rx="22" ry="32"/><ellipse cx="0" cy="-32" rx="22" ry="32" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-32" rx="22" ry="32" transform="rotate(144)"/><ellipse cx="0" cy="-32" rx="22" ry="32" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-32" rx="22" ry="32" transform="rotate(288)"/>
+      </g>
+      <circle cx="0" cy="0" r="10" fill="#fff07a"/>
+    </g>
+    <g transform="translate(260,70) scale(.85)">
+      <g fill="url(#plumGrad)" stroke="#ffb3da" stroke-width="1.5">
+        <ellipse cx="0" cy="-26" rx="16" ry="26"/><ellipse cx="0" cy="-26" rx="16" ry="26" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-26" rx="16" ry="26" transform="rotate(144)"/><ellipse cx="0" cy="-26" rx="16" ry="26" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-26" rx="16" ry="26" transform="rotate(288)"/>
+      </g>
+      <circle cx="0" cy="0" r="9" fill="#fff07a"/>
+    </g>
+    <g fill="#fff" opacity=".9">
+      <path d="M720,90 l4,11 11,4 -11,4 -4,11 -4,-11 -11,-4 11,-4z"/>
+      <path d="M1010,350 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3z"/>
+      <path d="M420,430 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3z"/>
+      <path d="M1260,470 l4,10 10,4 -10,4 -4,10 -4,-10 -10,-4 10,-4z"/>
+    </g>
+    <g stroke="#1b8a8f" stroke-width="7" fill="none" opacity=".38" stroke-linecap="round">
+      <path d="M1420,860 C1390,680 1380,520 1372,380"/>
+      <path d="M1372,380 C1310,330 1240,330 1190,370"/>
+      <path d="M1372,380 C1320,290 1250,260 1180,270"/>
+      <path d="M1372,380 C1420,300 1460,280 1500,290"/>
+      <path d="M1372,380 C1430,360 1470,390 1500,430"/>
+    </g>
+  </svg>
+  <div id="halation"></div>
+  <div id="scanlines"></div>
+  <div id="icons"></div>
+  <div id="windows"></div>
+
+  <div id="startMenu">
+    <div class="start-head">
+      <span id="startHi">✿ SummerOS</span>
+      <span id="startLevelTag" style="font-size:10px;">Lv 1</span>
+    </div>
+    <div class="start-grid" id="startGrid"></div>
+    <div class="start-foot">
+      <button class="mini primary" onclick="OS.mvdToday()">⚡ MVD Save Streak</button>
+      <button class="mini" onclick="OS.freezeStreak()">❄ Freeze</button>
+      <button class="mini" onclick="OS.exportData()">💾 Export</button>
+      <button class="mini" onclick="document.getElementById('importFile').click()">📂 Import</button>
+      <button class="mini hot" onclick="OS.logout()">🚪 Log out</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="OS.importData(event)">
+    </div>
+  </div>
+
+  <div id="taskbar">
+    <button id="startBtn" onclick="OS.toggleStart()">✿ Start</button>
+    <div id="taskbar-tabs"></div>
+    <div id="tray">
+      <span class="tray-pill hide-sm" id="trayStreak">🔥 0</span>
+      <span class="tray-pill hide-sm" id="trayXP">⭐ 0</span>
+      <span class="tray-pill" id="trayLevel">Lv 1</span>
+      <span id="clockBox">00:00:00</span>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+
+<script>
+/* =========================================================
+   SUMMER OS v3 — GAME EDITION
+   ========================================================= */
+const ACCOUNTS_KEY='summeros_accounts_v3';
+const CURRENT_KEY='summeros_current_v3';
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ---------- AUTH ---------- */
+let accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');
+let currentUser=localStorage.getItem(CURRENT_KEY)||null;
+let state=null;
+
+const AVATARS=['🌺','🌴','🐬','🐚','🌸','🌼','✨','🦋','🍹','☀️','🌊','🍉','🩷','🌈','🐠','🦩'];
+let pickedAvatar='🌺';
+
+function buildAvatarPicker(){
+  const box=document.getElementById('avatarPick');
+  box.innerHTML=AVATARS.map(a=>`<button type="button" class="${a===pickedAvatar?'on':''}" onclick="pickAvatar('${a}',this)">${a}</button>`).join('');
+}
+function pickAvatar(a,btn){
+  pickedAvatar=a;
+  document.querySelectorAll('#avatarPick button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function authTab(t){
+  const s=t==='signup';
+  document.getElementById('tabSignup').classList.toggle('on',s);
+  document.getElementById('tabLogin').classList.toggle('on',!s);
+  document.getElementById('signupForm').style.display=s?'block':'none';
+  document.getElementById('loginForm').style.display=s?'none':'block';
+}
+function doSignup(){
+  const err=document.getElementById('signupErr');
+  const name=document.getElementById('suName').value.trim();
+  const user=document.getElementById('suUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  const pass=document.getElementById('suPass').value;
+  const birth=document.getElementById('suBirth').value;
+  const vibe=document.getElementById('suVibe').value;
+  if(!name){err.textContent='Give me a name to call you ✿';return;}
+  if(user.length<3){err.textContent='Username needs 3+ letters/numbers';return;}
+  if(accounts[user]){err.textContent='That username is taken — try another';return;}
+  if(pass.length<4){err.textContent='Password needs 4+ characters';return;}
+  if(!birth){err.textContent='Add your birthday';return;}
+  err.textContent='';
+  const profile=freshProfile({username:user,name,avatar:pickedAvatar,birthday:birth,vibe});
+  accounts[user]={pass,profile};
+  localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
+  currentUser=user;
+  localStorage.setItem(CURRENT_KEY,user);
+  enterApp(true);
+}
+function doLogin(){
+  const err=document.getElementById('loginErr');
+  const user=document.getElementById('liUser').value.trim().toLowerCase();
+  const pass=document.getElementById('liPass').value;
+  if(!accounts[user]){err.textContent='No account with that username';return;}
+  if(accounts[user].pass!==pass){err.textContent='Wrong password — try again';return;}
+  err.textContent='';
+  currentUser=user;
+  localStorage.setItem(CURRENT_KEY,user);
+  enterApp(false);
+}
+function saveAll(){
+  if(!currentUser||!state)return;
+  accounts[currentUser].profile=state;
+  localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
+}
+
+/* ---------- DATA ---------- */
+const HABITS=[
+  {id:'water',label:'Water + pinch salt + bathroom',sub:'05:30 wake anchor',xp:10,key:true,emoji:'💧'},
+  {id:'apt',label:'APT / stomach vacuums AM + PM',sub:'5–10 min',xp:15,key:true,emoji:'🧘🏽‍♀️'},
+  {id:'ampump',label:'AM Pump (bands / glute bridge)',sub:'05:45–06:05',xp:10,key:false,emoji:'🍑'},
+  {id:'protein',label:'Protein + fat + slow protein pre-sleep',sub:'110–125g / 65–75g',xp:10,key:true,emoji:'🥚'},
+  {id:'study',label:'Study block',sub:'15:05–16:00 or 30m home',xp:15,key:true,emoji:'📚'},
+  {id:'pmwork',label:'PM Main Workout',sub:'16:30–17:15 · Mon rest',xp:15,key:true,emoji:'💪🏽'},
+  {id:'hair',label:'Hair care',sub:'wash if Mon/Wed/Sat + protect',xp:15,key:true,emoji:'🌀'},
+  {id:'skin',label:'Skincare AM/PM',sub:'Foxglam + SPF + tint + brows',xp:10,key:true,emoji:'✨'},
+  {id:'life',label:'Life Block',sub:'18:30–19:00 rotate subject',xp:10,key:false,emoji:'🌴'},
+  {id:'social',label:'Social rep',sub:'1 approach / message / presence',xp:10,key:false,emoji:'💬'},
+  {id:'journal',label:'Journal / visualization',sub:'5 min summer-self',xp:10,key:false,emoji:'📓'},
+  {id:'bed',label:'Bed by 20:30',sub:'school / 21:00–21:30 free',xp:10,key:true,emoji:'🌙'}
+];
+
+const BADGES=[
+  {id:'first',emoji:'🐚',name:'First Shell',desc:'Tick your first habit'},
+  {id:'streak7',emoji:'🌅',name:'Sunrise Streak',desc:'7-day streak'},
+  {id:'streak30',emoji:'☀️',name:'Summer Streak',desc:'30-day streak'},
+  {id:'streak60',emoji:'🌺',name:'Hibiscus Legend',desc:'60-day streak'},
+  {id:'curl12',emoji:'🌀',name:'Curl Queen',desc:'12 hair wash logs'},
+  {id:'glow14',emoji:'✨',name:'Glow Protocol',desc:'14 full glow days'},
+  {id:'scholar20',emoji:'🏝️',name:'Island Scholar',desc:'20 study blocks'},
+  {id:'social8',emoji:'💬',name:'Social Spark',desc:'8 social reps'},
+  {id:'money4',emoji:'💰',name:'Money Mind',desc:'4 money checks'},
+  {id:'boss',emoji:'🏆',name:'Boss Slayer',desc:'Claim a monthly boss'},
+  {id:'lvl5',emoji:'💎',name:'Lagoon Star',desc:'Reach Level 5'},
+  {id:'lvl10',emoji:'👑',name:'Summer Royalty',desc:'Reach Level 10'}
+];
+
+const SUBJECTS=[
+ {id:'body',name:'Body',icon:'🍑',blurb:'Strength, glutes, posture, fuel — cycle-safe & health-first.',
+  tiers:[
+   {name:'Tier 1 — Foundations',tasks:['Follow weekly split 6 days (Mon rest)','2.5–3.5L water daily','Protein 110–125g + fat 65–75g','APT + vacuums AM/PM','8–10k steps walking only','Creatine 3–5g (GP approved)','Sleep 9–10h']},
+   {name:'Tier 2 — Consistency',tasks:['4 full weeks logged','Form video every 2 weeks','Hit deloads W7/W14/W21/W28','Track cycle & protect regularity','No HIIT / crash diets / waist trainers','Monthly measurements Cycle Day 7–10']},
+   {name:'Tier 3 — Strength',tasks:['4 rounds of pump work','Myo-reps from Week 8','Earn double 20kg hip thrust','Master 3s eccentric tempo','Kettlebell RDL with perfect form']},
+   {name:'Tier 4 — Summer Boss',tasks:['9-month blueprint completed','Summer recomp phase done','WHR improving, waist safe','Cycle regular & energy high','Feel strong & proud in your body']}
+  ]},
+ {id:'face',name:'Face',icon:'✨',blurb:'Natural glow — no makeup, just tints, grooming & SPF.',
+  tiers:[
+   {name:'Tier 1 — Glow Basics',tasks:['AM: cleanse → moisturiser → SPF','PM: cleanser → niacinamide → moisturiser','Lip tint / balm daily','Brows brushed & shaped','Dental 2× (brush + floss)','Pillowcase changed 2×/week']},
+   {name:'Tier 2 — Refine',tasks:['28-day SPF streak','Forehead bumps calm & settled','5-minute routine locked','5-min de-puff / lymphatic','Posture & neck work daily']},
+   {name:'Tier 3 — Contrast',tasks:['Brows shaped & neat','Lashes clean & curled','Lip tone healthy & hydrated','Sleep keeps face de-puffed']},
+   {name:'Tier 4 — Boss',tasks:['90 days natural glow streak','No makeup needed to feel pretty']}
+  ]},
+ {id:'hair',name:'Hair',icon:'🌀',blurb:'Scalp, moisture, definition, low-tension length retention.',
+  tiers:[
+   {name:'Tier 1 — Wash Rhythm',tasks:['Mon full wash + pre-poo + mask','Wed sweat / co-wash','Sat full or co-wash','100% dry before bed','Satin bonnet + pineapple','Headband during workouts','No tight elastics at crown']},
+   {name:'Tier 2 — Protection',tasks:['Never brush wet outside conditioner','Rotate down / half-up / plait / pony','Clarify 1×/month','Refresh ends with water + jelly','Search-and-destroy every 8–12 weeks']},
+   {name:'Tier 3 — Growth',tasks:['12 wash days logged in a month','Dust 0.5–1cm every 6 months','Internal fuel: protein, water, sleep','Low manipulation styles']},
+   {name:'Tier 4 — Boss',tasks:['Reach 2029 length landmarks','Zero breakage, thick ends','Defined curls you love']}
+  ]},
+ {id:'mindset',name:'Mindset',icon:'🌺',blurb:'Emotional regulation, self-talk, inspired action.',
+  tiers:[
+   {name:'Tier 1 — Daily',tasks:['5-min journal','Summer-self visualization','1 inspired action per day','Reframe self-talk kindly']},
+   {name:'Tier 2 — Regulation',tasks:['Breathe before reacting','Use a boundary script','Log evidence of progress']},
+   {name:'Tier 3 — Focus',tasks:['Do without waiting for motivation','Use the 2-minute rule','MVD on low days']},
+   {name:'Tier 4 — Boss',tasks:['30-day journal streak','Truly believe you will get everything you want']}
+  ]},
+ {id:'knowledge',name:'Knowledge',icon:'📚',blurb:'GCSEs, world literacy, laws of the universe.',
+  tiers:[
+   {name:'Tier 1 — GCSE Engine',tasks:['15:05–16:00 study on no-6th days','30m every other night','Science 15m recall daily','Maths 15m daily','30m weekend block']},
+   {name:'Tier 2 — Papers',tasks:['1 Maths paper per week','1 History essay plan per week','Log past papers regularly']},
+   {name:'Tier 3 — World',tasks:['1 how-the-world-works doc per week','1 documentary or essay','Learn basic law & rights']},
+   {name:'Tier 4 — Boss',tasks:['Hit GCSE target grades','48 → higher points','Feel confident in exams']}
+  ]},
+ {id:'style',name:'Style',icon:'👙',blurb:'Y2K tropical summer + sixth-form capsule.',
+  tiers:[
+   {name:'Tier 1 — Palette',tasks:['Know your undertones & contrast','Choose 5-word vibe','Make a palette sheet']},
+   {name:'Tier 2 — Wardrobe',tasks:['Audit what you own','Build capsule basics','Vinted wishlist ready','Declutter what doesn’t fit the vibe']},
+   {name:'Tier 3 — Y2K Summer',tasks:['Hibiscus / rhinestone tops','Low-rise denim mini / shorts / skirt','Chunky wedges / sandals','Claw clips, flower earrings, gold bangles','Butter-yellow / pink / aqua bag','Playful sunglasses + tropical nails']},
+   {name:'Tier 4 — Sixth Form',tasks:['Smarter summer capsule by Sep 2027','3 go-to outfit formulas','Feel like summer every day']}
+  ]},
+ {id:'skills',name:'Skills',icon:'🛠️',blurb:'Communication, practical life, creative, tech.',
+  tiers:[
+   {name:'Tier 1 — Communication',tasks:['Speak clearly daily rep','Write well (journal)','Practice active listening']},
+   {name:'Tier 2 — Practical',tasks:['Cook 1 meal per week','Learn basic repairs','First aid basics','Time management system']},
+   {name:'Tier 3 — Creative',tasks:['1 creative session per week (design/photo/coding/art/music)','Organise digital tools']},
+   {name:'Tier 4 — Problem-Solving',tasks:['Research & troubleshoot','Learn fast','Teach something to someone']}
+  ]},
+ {id:'habits',name:'Habits',icon:'⏰',blurb:'Routines, sleep, tracking, consistency.',
+  tiers:[
+   {name:'Tier 1 — Anchors',tasks:['05:30 wake on school days','20:30 bed on school days','Morning & evening routines','Use the daily tracker']},
+   {name:'Tier 2 — Systems',tasks:['Checklists ready','Reduce friction','Cap screen time','Keep streak alive']},
+   {name:'Tier 3 — Consistency',tasks:['Show up on low-energy days','Use MVD without guilt','Control impulses']},
+   {name:'Tier 4 — Boss',tasks:['60-day streak','Habits run themselves']}
+  ]},
+ {id:'environment',name:'Environment',icon:'🪟',blurb:'Desk, digital space, sensory summer vibe.',
+  tiers:[
+   {name:'Tier 1 — Desk',tasks:['10-min nightly reset','Desk clear & ready','Pinboard → summer moodboard']},
+   {name:'Tier 2 — Digital',tasks:['Organise phone & laptop','Notifications off','Curate feeds']},
+   {name:'Tier 3 — Sensory',tasks:['Scents, sound, lighting, temp','Cosy summer aesthetic','Nice study spot']},
+   {name:'Tier 4 — Boss',tasks:['Room feels like a summer sanctuary']}
+  ]},
+ {id:'finance',name:'Finance',icon:'💷',blurb:'Budget, save, spend smart — Vinted-first.',
+  tiers:[
+   {name:'Tier 1 — Awareness',tasks:['Weekly 10-min money check','Needs vs wants','Save 10%']},
+   {name:'Tier 2 — Smart Spending',tasks:['Cost-per-use thinking','Delayed gratification','Vinted £25 cap','Avoid impulse buys']},
+   {name:'Tier 3 — Literacy',tasks:['Learn interest & taxes','Understand banking','Avoid bad debt']},
+   {name:'Tier 4 — Earning',tasks:['Side projects','Future career planning','Increase your value']}
+  ]},
+ {id:'social',name:'Social',icon:'💬',blurb:'Approach, warmth, boundaries, repair.',
+  tiers:[
+   {name:'Tier 1 — Reps',tasks:['1 low-stakes approach per week','1 friendship message per week','Eye contact & warmth']},
+   {name:'Tier 2 — Presence',tasks:['Body language practice','Storytelling & humour','Read the room']},
+   {name:'Tier 3 — Boundaries',tasks:['Say no when needed','Protect your energy','Respect others’ space']},
+   {name:'Tier 4 — Repair',tasks:['Handle disagreements calmly','Apologize & move on','Become someone people are drawn to']}
+  ]}
+];
+
+const DAILY_POOL=[
+  {id:'q_habits5',emo:'✅',label:'Complete 5 habits today',xp:25,check:()=>completedHabitsToday()>=5},
+  {id:'q_keys',emo:'⭐',label:'Complete ALL key habits',xp:40,check:()=>HABITS.filter(h=>h.key).every(h=>getTodayHabits()[h.id])},
+  {id:'q_water',emo:'💧',label:'Log water ≥ 2.5L',xp:20,check:()=>Number((state.bodyLogs[todayISO()]||{}).water||0)>=2.5},
+  {id:'q_study',emo:'📚',label:'Log a 30m study block',xp:20,check:()=>(state.studyLogs[todayISO()]||0)>=1},
+  {id:'q_journal',emo:'📓',label:'Write a diary entry',xp:20,check:()=>state.journal.some(j=>j.date===todayISO())},
+  {id:'q_social',emo:'💬',label:'Log a social rep',xp:20,check:()=>state.socialLogs.some(j=>j.date===todayISO())},
+  {id:'q_money',emo:'💷',label:'Do a money check',xp:20,check:()=>state.moneyLogs.some(j=>j.date===todayISO())},
+  {id:'q_hair',emo:'🌀',label:'Log a hair wash or refresh',xp:20,check:()=>state.hairLogs.some(j=>j.date===todayISO())},
+  {id:'q_face',emo:'✨',label:'Complete AM + PM glow',xp:20,check:()=>{const f=state.faceLogs[todayISO()]||{};return f.am&&f.pm;}},
+  {id:'q_bed',emo:'🌙',label:'Tick “Bed by 20:30”',xp:15,check:()=>!!getTodayHabits().bed}
+];
+
+const WEEKLY_QUESTS=[
+  {id:'w_study5',emo:'📚',label:'5 study blocks this week',xp:80,check:()=>countThisWeek(d=>d.studyLogs[d]||0)>=5},
+  {id:'w_work4',emo:'💪🏽',label:'4 PM workouts this week',xp:80,check:()=>countHabitThisWeek('pmwork')>=4},
+  {id:'w_social3',emo:'💬',label:'3 social reps this week',xp:60,check:()=>countLogsThisWeek(state.socialLogs)>=3},
+  {id:'w_hair3',emo:'🌀',label:'3 hair wash logs this week',xp:60,check:()=>countLogsThisWeek(state.hairLogs)>=3},
+  {id:'w_money1',emo:'💷',label:'1 money check this week',xp:50,check:()=>countLogsThisWeek(state.moneyLogs)>=1}
+];
+
+const RANKS=[
+  {min:1,name:'Island Rookie',emo:'🌱'},
+  {min:3,name:'Sunlit Sprout',emo:'🌸'},
+  {min:5,name:'Curl Cadet',emo:'🌀'},
+  {min:7,name:'Lagoon Star',emo:'💙'},
+  {min:9,name:'Hibiscus Heiress',emo:'🌺'},
+  {min:11,name:'Summer Vibe',emo:'☀️'}
+];
+const LVL_XP=300;
+
+/* ---------- FRESH PROFILE ---------- */
+function freshProfile(o){
+  return {
+    username:o.username,name:o.name,avatar:o.avatar||'🌺',birthday:o.birthday||'2011-08-19',vibe:o.vibe||'summer',
+    createdAt:Date.now(),startDate:'2026-12-26',
+    xp:0,streak:0,lastStreakDate:null,freezesUsed:0,freezeMonth:'',
+    habits:{},mvd:{},
+    subjects:{},notes:{},
+    bodyLogs:{},measurements:[],
+    hairLogs:[],faceLogs:{},studyLogs:{},papers:[],
+    socialLogs:[],moneyLogs:[],journal:[],
+    badges:[],
+    inventory:{shells:0,tokens:0},
+    quests:{daily:{date:'',claimed:{}},weekly:{week:'',claimed:{}}},
+    checkpoints:{},
+    winPos:{},openWins:[]
+  };
+}
+
+/* ---------- HELPERS ---------- */
+function levelInfo(){
+  const xp=state.xp||0;
+  const lvl=Math.floor(xp/LVL_XP)+1;
+  const inLvl=xp%LVL_XP;
+  let rank=RANKS[0];
+  RANKS.forEach(r=>{if(lvl>=r.min)rank=r;});
+  return {lvl,inLvl,pct:Math.round((inLvl/LVL_XP)*100),rank,shells:Math.floor(xp/10)+(state.inventory.shells||0)};
+}
+function subjState(id){
+  if(!state.subjects[id])state.subjects[id]={tasks:{},tiers:{}};
+  return state.subjects[id];
+}
+function subjXP(id){
+  const s=subjState(id);
+  return Object.keys(s.tasks).filter(k=>s.tasks[k]).length*10+Object.keys(s.tiers).filter(k=>s.tiers[k]).length*100;
+}
+function addXP(amount,reason=''){
+  state.xp=(state.xp||0)+amount;
+  const prevLvl=Math.floor((state.xp-amount)/LVL_XP)+1;
+  const newLvl=Math.floor(state.xp/LVL_XP)+1;
+  checkBadges();
+  saveAll();
+  updateHUD();
+  if(amount>0)toast(`+${amount} XP${reason?' · '+reason:' ✿'}`);
+  if(newLvl>prevLvl){
+    setTimeout(()=>toast(`🎉 LEVEL UP! Level ${newLvl} — ${levelInfo().rank.name}`),400);
+  }
+}
+function toast(msg){
+  const box=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className='toast';el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
+}
+function getTodayHabits(){
+  const d=todayISO();
+  if(!state.habits[d])state.habits[d]={};
+  return state.habits[d];
+}
+function completedHabitsToday(){const h=getTodayHabits();return HABITS.filter(x=>h[x.id]).length;}
+function touchStreak(){
+  const d=todayISO();
+  if(state.lastStreakDate===d)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  const yISO=y.toISOString().slice(0,10);
+  if(state.lastStreakDate===yISO)state.streak=(state.streak||0)+1;
+  else state.streak=1;
+  state.lastStreakDate=d;
+  saveAll();updateHUD();
+  toast(`🔥 Streak: ${state.streak} days`);
+}
+function evaluateStreak(){
+  const d=todayISO();
+  const qualifies=completedHabitsToday()>=3||state.mvd[d];
+  if(qualifies)touchStreak();
+}
+function toggleHabit(id){
+  const h=getTodayHabits();
+  const def=HABITS.find(x=>x.id===id);
+  if(!def)return;
+  if(h[id]){
+    delete h[id];
+    state.xp=Math.max(0,state.xp-def.xp);
+    toast(`-${def.xp} XP`);
+  }else{
+    h[id]=true;
+    state.xp=(state.xp||0)+def.xp;
+    toast(`+${def.xp} XP · ${def.emoji}`);
+    if(!state.badges.includes('first'))state.badges.push('first');
+  }
+  evaluateStreak();
+  checkBadges();
+  saveAll();updateHUD();
+  refreshOpenWindows();
+}
+function countThisWeek(fn){
+  const wk=weekKey();
+  let total=0;
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+i);
+    const iso=d.toISOString().slice(0,10);
+    total+=fn(iso);
+  }
+  return total;
+}
+function countLogsThisWeek(arr){
+  const wk=weekKey();
+  return arr.filter(x=>weekKeyOf(x.date)===wk).length;
+}
+function countHabitThisWeek(id){
+  let c=0;
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+i);
+    const iso=d.toISOString().slice(0,10);
+    if((state.habits[iso]||{})[id])c++;
+  }
+  return c;
+}
+function weekKey(){
+  const d=new Date();
+  const day=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-day);
+  return d.toISOString().slice(0,10);
+}
+function weekKeyOf(iso){
+  const d=new Date(iso);
+  const day=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-day);
+  return d.toISOString().slice(0,10);
+}
+function checkBadges(){
+  const b=state.badges;
+  const add=id=>{if(!b.includes(id)){b.push(id);toast('🏅 Badge unlocked: '+BADGES.find(x=>x.id===id).name);}};
+  if((state.streak||0)>=7)add('streak7');
+  if((state.streak||0)>=30)add('streak30');
+  if((state.streak||0)>=60)add('streak60');
+  if((state.hairLogs||[]).length>=12)add('curl12');
+  if(Object.values(state.faceLogs||{}).filter(x=>x.am&&x.pm).length>=14)add('glow14');
+  if(Object.values(state.studyLogs||{}).reduce((a,c)=>a+c,0)>=20)add('scholar20');
+  if((state.socialLogs||[]).length>=8)add('social8');
+  if((state.moneyLogs||[]).length>=4)add('money4');
+  if(levelInfo().lvl>=5)add('lvl5');
+  if(levelInfo().lvl>=10)add('lvl10');
+}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+function todaysQuests(){
+  const seed=hashStr(todayISO());
+  const idx=[];
+  let x=seed;
+  while(idx.length<3){
+    const i=x%DAILY_POOL.length;
+    if(!idx.includes(i))idx.push(i);
+    x=Math.floor(x/7)+13+idx.length*17;
+  }
+  return idx.map(i=>DAILY_POOL[i]);
+}
+
+/* =========================================================
+   WINDOWS
+   ========================================================= */
+const WIN_DEFS={
+  dashboard:{title:'Dashboard',icon:'🏠',w:400},
+  profile:{title:'My Profile',icon:'🌸',w:360},
+  habits:{title:'Daily Habit Tracker',icon:'✅',w:380},
+  quests:{title:'Quests & Bosses',icon:'🏆',w:390},
+  inventory:{title:'Inventory & Badges',icon:'🐚',w:370},
+  body:{title:'Body',icon:'🍑',w:400},
+  face:{title:'Face',icon:'✨',w:400},
+  hair:{title:'Hair',icon:'🌀',w:400},
+  mindset:{title:'Mindset',icon:'🌺',w:380},
+  knowledge:{title:'Knowledge',icon:'📚',w:410},
+  style:{title:'Style',icon:'👙',w:390},
+  skills:{title:'Skills',icon:'🛠️',w:390},
+  environment:{title:'Environment',icon:'🪟',w:380},
+  finance:{title:'Finance',icon:'💷',w:380},
+  social:{title:'Social',icon:'💬',w:380}
+};
+const ICON_ORDER=['dashboard','profile','habits','quests','inventory','body','face','hair','mindset','knowledge','style','skills','environment','finance','social'];
+
+let zTop=20;
+const openWindows={};
+let winPositions={};
+
+function buildDesktopIcons(){
+  const box=document.getElementById('icons');
+  box.innerHTML=ICON_ORDER.map((id,i)=>{
+    const d=WIN_DEFS[id];
+    return `<div class="desk-icon ${i%2?'alt':''}" onclick="openWindow('${id}')" title="${d.title}">
+      <div class="bubble">${d.icon}</div>
+      <div class="lbl">${d.title}</div>
+    </div>`;
+  }).join('');
+}
+function buildStartGrid(){
+  const box=document.getElementById('startGrid');
+  box.innerHTML=ICON_ORDER.map(id=>{
+    const d=WIN_DEFS[id];
+    return `<div class="start-item" onclick="openWindow('${id}')"><span>${d.icon}</span><span>${d.title}</span></div>`;
+  }).join('');
+}
+function openWindow(id){
+  if(!WIN_DEFS[id])return;
+  closeStart();
+  if(openWindows[id]){
+    const el=openWindows[id];
+    el.classList.remove('hidden');
+    el.style.zIndex=++zTop;
+    if(!state.openWins.includes(id))state.openWins.push(id);
+    saveAll();renderWindow(id);updateTaskbar();
+    return;
+  }
+  const def=WIN_DEFS[id];
+  const isMobile=window.innerWidth<720;
+  const pos=winPositions[id]|| (isMobile?{x:8,y:10}:{x:120+ (Object.keys(openWindows).length%5)*24,y:30+(Object.keys(openWindows).length%5)*24});
+  const width=Math.min(def.w,window.innerWidth-12);
+  const el=document.createElement('div');
+  el.className='os-window';
+  el.dataset.id=id;
+  el.style.width=width+'px';
+  el.style.left=clamp(pos.x,4,Math.max(4,window.innerWidth-width-4))+'px';
+  el.style.top=clamp(pos.y,4,Math.max(4,window.innerHeight-160))+'px';
+  el.style.zIndex=++zTop;
+  el.innerHTML=`
+    <div class="win-titlebar">
+      <div class="win-title"><span>${def.icon}</span><span>${def.title}</span></div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="event.stopPropagation();minimizeWindow('${id}')">_</button>
+        <button class="win-btn" onclick="event.stopPropagation();maxWindow('${id}')">□</button>
+        <button class="win-btn close" onclick="event.stopPropagation();closeWindow('${id}')">×</button>
+      </div>
+    </div>
+    <div class="win-body" id="body-${id}"></div>`;
+  document.getElementById('windows').appendChild(el);
+  openWindows[id]=el;
+  makeDraggable(el);
+  el.addEventListener('pointerdown',()=>{el.style.zIndex=++zTop;});
+  if(!state.openWins.includes(id))state.openWins.push(id);
+  saveAll();renderWindow(id);updateTaskbar();
+}
+function closeWindow(id){
+  const el=openWindows[id];
+  if(!el)return;
+  el.remove();delete openWindows[id];
+  state.openWins=state.openWins.filter(x=>x!==id);
+  saveAll();updateTaskbar();
+}
+function minimizeWindow(id){
+  const el=openWindows[id];
+  if(!el)return;
+  el.classList.add('hidden');updateTaskbar();
+}
+function maxWindow(id){
+  const el=openWindows[id];
+  if(!el)return;
+  el.classList.toggle('maximized');
+}
+function makeDraggable(el){
+  const bar=el.querySelector('.win-titlebar');
+  let sx=0,sy=0,ox=0,oy=0,drag=false;
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    drag=true;bar.setPointerCapture(e.pointerId);
+    sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;
+    el.style.zIndex=++zTop;
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    el.style.left=(ox+e.clientX-sx)+'px';
+    el.style.top=clamp(oy+e.clientY-sy,0,window.innerHeight-46)+'px';
+  });
+  bar.addEventListener('pointerup',e=>{
+    if(!drag)return;
+    drag=false;
+    try{bar.releasePointerCapture(e.pointerId);}catch(_){}
+    winPositions[el.dataset.id]={x:el.offsetLeft,y:el.offsetTop};
+    state.winPos=winPositions;saveAll();
+  });
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function updateTaskbar(){
+  const tabs=document.getElementById('taskbar-tabs');
+  tabs.innerHTML=Object.keys(openWindows).map(id=>{
+    const def=WIN_DEFS[id];
+    const hidden=openWindows[id].classList.contains('hidden');
+    return `<div class="task-tab ${!hidden?'active':''}" onclick="focusOrRestore('${id}')"><span>${def.icon}</span><span>${def.title}</span></div>`;
+  }).join('');
+}
+function focusOrRestore(id){
+  const el=openWindows[id];
+  if(!el){openWindow(id);return;}
+  if(el.classList.contains('hidden')){el.classList.remove('hidden');el.style.zIndex=++zTop;}
+  else if(+el.style.zIndex===zTop){el.classList.add('hidden');}
+  else{el.style.zIndex=++zTop;}
+  updateTaskbar();
+}
+function refreshOpenWindows(){
+  Object.keys(openWindows).forEach(id=>{
+    if(!openWindows[id].classList.contains('hidden')&&id!=='dashboard')renderWindow(id);
+  });
+}
+
+/* ---------- RENDER SWITCH ---------- */
+function renderWindow(id){
+  const body=document.getElementById('body-'+id);
+  if(!body)return;
+  const map={
+    dashboard:htmlDashboard,profile:htmlProfile,habits:htmlHabits,quests:htmlQuests,inventory:htmlInventory
+  };
+  if(map[id]){body.innerHTML=map[id]();return;}
+  if(SUBJECTS.some(s=>s.id===id)){body.innerHTML=htmlSubject(id);return;}
+}
+
+/* ---------- DASHBOARD ---------- */
+function htmlDashboard(){
+  const li=levelInfo();
+  const done=completedHabitsToday();
+  const pct=Math.round((done/HABITS.length)*100);
+  const daysTo18=Math.max(0,Math.ceil((new Date('2029-08-19')-new Date())/86400000));
+  const daysTo16=Math.max(0,Math.ceil((new Date(state.birthday+'T00:00:00')-new Date())/86400000));
+  const ringC=2*Math.PI*42;
+  const offset=ringC*(1-li.pct/100);
+  const quests=todaysQuests();
+  const d=todayISO();
+  if(state.quests.daily.date!==d){state.quests.daily={date:d,claimed:{}};}
+  return `
+    <div class="row" style="align-items:flex-start; gap:10px; margin-bottom:8px;">
+      <div style="position:relative; width:96px; height:96px; flex:0 0 auto;">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff6bae"/><stop offset="50%" stop-color="#ffb86c"/><stop offset="100%" stop-color="#52e5ff"/>
+          </linearGradient></defs>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#ffe3f2" stroke-width="9"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="url(#ringG)" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="${ringC}" stroke-dashoffset="${offset}" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div style="font-family:'Silkscreen'; font-size:13px; color:#d6338a;">Lv ${li.lvl}</div>
+          <div style="font-size:20px;">${li.rank.emo}</div>
+        </div>
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:17px; font-weight:800; color:#b3307a;">Hi ${esc(state.name)} ✿</div>
+        <div class="sub" style="margin:1px 0 4px;">${li.rank.name} · ${esc(state.vibe)} vibe</div>
+        <div class="row wrap" style="gap:4px;">
+          <span class="pill yellow">⭐ ${state.xp} XP</span>
+          <span class="pill">🔥 ${state.streak} day streak</span>
+          <span class="pill cyan">🐚 ${li.shells}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Today's habits</b><span class="pill">${done}/${HABITS.length}</span></div>
+      <div class="progress-mini" style="margin:5px 0 4px;"><i style="width:${pct}%"></i></div>
+      <div class="row">
+        <span class="sub" style="margin:0;">${pct}% done · ${li.inLvl}/300 to next level</span>
+        <button class="mini primary" onclick="openWindow('habits')">Open tracker →</button>
+      </div>
+    </div>
+    <div class="pixel-title">✨ Daily Quests</div>
+    ${quests.map(q=>{
+      const doneQ=q.check();
+      const claimed=state.quests.daily.claimed[q.id];
+      return `<div class="quest ${doneQ?'done':''}">
+        <span class="q-emo">${q.emo}</span>
+        <div class="q-txt">${q.label}<div class="q-xp">+${q.xp} XP</div></div>
+        ${claimed?'<span class="pill green">✓</span>':`<button class="mini ${doneQ?'hot':''}" ${doneQ?'':'disabled'} onclick="claimDaily('${q.id}')">Claim</button>`}
+      </div>`;
+    }).join('')}
+    <div class="pixel-title" style="margin-top:8px;">🌸 Quick Jump</div>
+    <div style="display:flex; flex-wrap:wrap; gap:4px;">
+      ${SUBJECTS.map(s=>`<button class="mini" onclick="openWindow('${s.id}')">${s.icon} ${s.name}</button>`).join('')}
+    </div>
+    <div class="card yellow" style="margin-top:8px;">
+      <b>⏳ Countdowns</b>
+      <div style="font-size:12px; margin-top:3px;">
+        🎂 Next birthday: <b>${daysTo16} days</b><br>
+        👑 18th final boss: <b>${daysTo18} days</b> (19 Aug 2029)
+      </div>
+    </div>`;
+}
+function claimDaily(qid){
+  const q=todaysQuests().find(x=>x.id===qid);
+  if(!q)return;
+  if(!q.check())return;
+  const d=todayISO();
+  if(state.quests.daily.date!==d)state.quests.daily={date:d,claimed:{}};
+  if(state.quests.daily.claimed[qid])return;
+  state.quests.daily.claimed[qid]=true;
+  addXP(q.xp,'daily quest ✨');
+  state.inventory.shells=(state.inventory.shells||0)+1;
+  saveAll();renderWindow('dashboard');
+}
+
+/* ---------- PROFILE ---------- */
+function htmlProfile(){
+  const li=levelInfo();
+  const bday=new Date(state.birthday+'T00:00:00');
+  const age=Math.floor((Date.now()-bday.getTime())/(365.25*86400000));
+  const totalHabits=Object.values(state.habits).reduce((a,o)=>a+Object.keys(o).length,0);
+  const since=Math.max(0,Math.ceil((Date.now()-state.createdAt)/86400000));
+  const rankIdx=RANKS.findIndex(r=>r.name===li.rank.name);
+  return `
+    <div class="row" style="align-items:flex-start; gap:10px; margin-bottom:8px;">
+      <div class="avatar-box">${state.avatar}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:18px; font-weight:800; color:#b3307a;">${esc(state.name)}</div>
+        <div class="sub" style="margin:1px 0 4px;">@${esc(state.username)} · ${age} yrs</div>
+        <div class="row wrap" style="gap:4px;">
+          <span class="pill">Lv ${li.lvl} ${li.rank.emo} ${li.rank.name}</span>
+          <span class="pill cyan">🐚 ${li.shells} shells</span>
+          <span class="pill yellow">🌺 ${state.inventory.tokens||0} tokens</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Rank progress</b><span>${li.inLvl}/300</span></div>
+      <div class="xpbar" style="margin:5px 0 4px;"><i style="width:${li.pct}%"></i></div>
+      <div class="rank-strip">${RANKS.map((r,i)=>`<span class="${i<=rankIdx?'on':''}"></span>`).join('')}</div>
+      <div class="sub" style="margin:4px 0 0;">Next rank: ${RANKS[Math.min(RANKS.length-1,rankIdx+1)].name} ${RANKS[Math.min(RANKS.length-1,rankIdx+1)].emo}</div>
+    </div>
+    <div class="grid2">
+      <div class="card cyan" style="text-align:center; margin:0;">
+        <div style="font-size:22px;">🔥</div><b>${state.streak}</b><div class="sub" style="margin:0;">day streak</div>
+      </div>
+      <div class="card cyan" style="text-align:center; margin:0;">
+        <div style="font-size:22px;">⭐</div><b>${state.xp}</b><div class="sub" style="margin:0;">total XP</div>
+      </div>
+      <div class="card yellow" style="text-align:center; margin:0;">
+        <div style="font-size:22px;">✅</div><b>${totalHabits}</b><div class="sub" style="margin:0;">habits ticked</div>
+      </div>
+      <div class="card yellow" style="text-align:center; margin:0;">
+        <div style="font-size:22px;">🏅</div><b>${state.badges.length}/12</b><div class="sub" style="margin:0;">badges</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px;">
+      <div class="pixel-title">✏️ Edit profile</div>
+      <label style="display:block; margin-bottom:5px;">Name<input type="text" id="pfName" value="${esc(state.name)}" maxlength="20"></label>
+      <label style="display:block; margin-bottom:5px;">Birthday<input type="date" id="pfBirth" value="${esc(state.birthday)}"></label>
+      <div class="avatar-pick" id="pfAvatarPick" style="margin-bottom:6px;">
+        ${AVATARS.map(a=>`<button type="button" class="${a===state.avatar?'on':''}" onclick="setProfileAvatar('${a}',this)">${a}</button>`).join('')}
+      </div>
+      <button class="primary mini" onclick="saveProfile()">Save changes ✿</button>
+    </div>
+    <div class="sub" style="text-align:center;">Member for ${since} day(s) · started ${state.startDate}</div>
+    <div class="row" style="gap:5px;">
+      <button class="mini" onclick="OS.exportData()">💾 Export</button>
+      <button class="mini" onclick="openWindow('quests')">🏆 Quests</button>
+      <button class="mini hot" onclick="OS.logout()">🚪 Log out</button>
+    </div>`;
+}
+let pfAvatar=null;
+function setProfileAvatar(a,btn){
+  pfAvatar=a;
+  document.querySelectorAll('#pfAvatarPick button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function saveProfile(){
+  const n=document.getElementById('pfName').value.trim();
+  const b=document.getElementById('pfBirth').value;
+  if(n)state.name=n;
+  if(b)state.birthday=b;
+  if(pfAvatar)state.avatar=pfAvatar;
+  saveAll();updateHUD();renderWindow('profile');
+  toast('Profile saved ✿');
+}
+
+/* ---------- HABIT TRACKER ---------- */
+function htmlHabits(){
+  const h=getTodayHabits();
+  const done=completedHabitsToday();
+  const pct=Math.round((done/HABITS.length)*100);
+  const todayXP=HABITS.filter(x=>h[x.id]).reduce((s,x)=>s+x.xp,0);
+  const mvd=!!state.mvd[todayISO()];
+  // 7-day heatmap
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  const dayNames=['S','M','T','W','T','F','S'];
+  const cells=days.map(iso=>{
+    const cnt=Object.keys(state.habits[iso]||{}).length;
+    const cls=cnt>=10?'h4':cnt>=6?'h3':cnt>=3?'h2':cnt>=1?'h1':'';
+    const dt=new Date(iso+'T00:00:00');
+    return `<div style="text-align:center;"><div class="day">${dayNames[dt.getDay()]}</div><div class="cell ${cls}">${cnt||''}</div></div>`;
+  }).join('');
+  return `
+    <div class="row" style="margin-bottom:5px;">
+      <span class="pill">${todayISO()}</span>
+      <span class="pill cyan">⚡ ${todayXP} XP today</span>
+      <span class="pill yellow">🔥 ${state.streak}</span>
+    </div>
+    <div class="progress-mini" style="margin-bottom:8px;"><i style="width:${pct}%"></i></div>
+    <div class="card" style="padding:5px;">
+      ${HABITS.map(x=>{
+        const on=!!h[x.id];
+        return `<label class="chk ${on?'done':''}">
+          <input type="checkbox" ${on?'checked':''} onchange="toggleHabit('${x.id}')">
+          <span style="flex:1;"><b>${x.emoji} ${x.label}</b><br><span class="sub" style="margin:0; font-size:13px;">${x.sub}</span></span>
+          <span class="pill" style="font-size:10px; padding:1px 6px; align-self:center;">+${x.xp}</span>
+        </label>`;
+      }).join('')}
+    </div>
+    <div class="card yellow row">
+      <div><b>Minimum Viable Day</b><div class="sub" style="margin:0;">Low-energy day? Save your streak with 1 tiny tick.</div></div>
+      <button class="${mvd?'hot':'primary'} mini" onclick="OS.mvdToday()">${mvd?'✓ Used':'⚡ MVD'}</button>
+    </div>
+    <div class="card">
+      <div class="pixel-title">📅 Last 7 Days</div>
+      <div class="habit-grid">${cells}</div>
+    </div>
+    <div class="row" style="gap:5px;">
+      <button class="mini" onclick="OS.freezeStreak()">❄ Streak freeze (2/month)</button>
+      <button class="mini primary" onclick="quickCompleteAllKey()">✨ Tick key habits</button>
+    </div>`;
+}
+function quickCompleteAllKey(){
+  const h=getTodayHabits();
+  let gained=0;
+  HABITS.filter(x=>x.key).forEach(def=>{
+    if(!h[def.id]){h[def.id]=true;gained+=def.xp;}
+  });
+  if(gained>0){state.xp=(state.xp||0)+gained;evaluateStreak();checkBadges();saveAll();updateHUD();toast(`+${gained} XP · key habits ✿`);}
+  refreshOpenWindows();
+}
+
+/* ---------- SUBJECTS ---------- */
+function htmlSubject(id){
+  const s=SUBJECTS.find(x=>x.id===id);
+  const ss=subjState(id);
+  const sxp=subjXP(id);
+  const sLvl=Math.floor(sxp/150)+1;
+  const inLvl=sxp%150;
+  let tiersHtml=s.tiers.map((tier,ti)=>{
+    const allDone=tier.tasks.every((_,ki)=>ss.tasks[`${ti}-${ki}`]);
+    const tierDone=!!ss.tiers[ti];
+    return `<div class="card ${tierDone?'cyan':''}">
+      <div class="row" style="margin-bottom:3px;">
+        <b>${tier.name}</b>
+        ${tierDone?'<span class="pill green">✓ done</span>':allDone?'<button class="mini hot" onclick="awardTier(\''+id+'\','+ti+')">Claim +100 XP</button>':`<span class="pill grey">${tier.tasks.filter((_,ki)=>ss.tasks[\`${ti}-${ki}\`]).length}/${tier.tasks.length}</span>`}
+      </div>
+      ${tier.tasks.map((task,ki)=>{
+        const key=`${ti}-${ki}`;
+        const on=!!ss.tasks[key];
+        return `<label class="chk ${on?'done':''}">
+          <input type="checkbox" ${on?'checked':''} onchange="toggleSubjTask('${id}',${ti},${ki})">
+          <span>${task}</span>
+          <span class="pill" style="font-size:9.5px; padding:1px 5px; align-self:center;">+10</span>
+        </label>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  let tool='';
+  switch(id){
+    case 'body': tool=bodyTool(); break;
+    case 'face': tool=faceTool(); break;
+    case 'hair': tool=hairTool(); break;
+    case 'mindset': tool=mindsetTool(); break;
+    case 'knowledge': tool=knowledgeTool(); break;
+    case 'finance': tool=financeTool(); break;
+    case 'social': tool=socialTool(); break;
+  }
+  return `
+    <div class="row" style="align-items:flex-start; gap:8px; margin-bottom:7px;">
+      <div style="font-size:34px;">${s.icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:17px; font-weight:800; color:#b3307a;">${s.name}</div>
+        <div class="sub" style="margin:0;">${s.blurb}</div>
+        <div class="row" style="margin-top:4px; gap:5px;">
+          <span class="pill">Subject Lv ${sLvl}</span>
+          <span class="pill cyan">${sxp} XP</span>
+        </div>
+        <div class="progress-mini" style="margin-top:4px;"><i style="width:${Math.round(inLvl/150*100)}%"></i></div>
+      </div>
+    </div>
+    ${tool}
+    <div class="pixel-title" style="margin-top:6px;">🌱 Growth Tiers</div>
+    ${tiersHtml}
+    <div class="card">
+      <div class="pixel-title">📝 Notes</div>
+      <textarea id="note-${id}" placeholder="Anything you want to remember for ${s.name}…" onchange="saveNote('${id}',this.value)">${esc(state.notes[id]||'')}</textarea>
+    </div>`;
+}
+function toggleSubjTask(id,ti,ki){
+  const ss=subjState(id);
+  const key=`${ti}-${ki}`;
+  if(ss.tasks[key]){
+    delete ss.tasks[key];
+    state.xp=Math.max(0,state.xp-10);
+    toast('-10 XP');
+  }else{
+    ss.tasks[key]=true;
+    state.xp=(state.xp||0)+10;
+    toast('+10 XP ✿');
+  }
+  saveAll();updateHUD();renderWindow(id);
+}
+function awardTier(id,ti){
+  const ss=subjState(id);
+  if(ss.tiers[ti])return;
+  ss.tiers[ti]=true;
+  addXP(100,'tier complete 🏆');
+  state.inventory.tokens=(state.inventory.tokens||0)+1;
+  saveAll();renderWindow(id);
+}
+function saveNote(id,v){
+  state.notes[id]=v;saveAll();
+}
+
+/* ---------- BODY TOOL ---------- */
+function bodyTool(){
+  const d=todayISO();
+  if(!state.bodyLogs[d])state.bodyLogs[d]={};
+  const log=state.bodyLogs[d];
+  const dayIdx=new Date().getDay();
+  const split={
+    1:'Monday — FULL REST (APT + vacuums only)',
+    2:'Tuesday — AM Pump + PM Heavy Lower A',
+    3:'Wednesday — AM Pump + PM Upper + Abs + APT',
+    4:'Thursday — AM light + PM Pump Lower',
+    5:'Friday — AM short + PM Heavy Lower B',
+    6:'Saturday — AM Pump + PM Upper + Abs + APT',
+    0:'Sunday — AM Pump + PM Pump Lower'
+  };
+  const m=state.measurements||[];
+  return `
+    <div class="card cyan">
+      <div class="pixel-title">🍑 Today's split</div>
+      <b>${split[dayIdx]}</b>
+      <div class="sub" style="margin:3px 0 0;">Tempo 3-2-1 · RPE 7–8 · Deloads W7/W14/W21/W28</div>
+    </div>
+    <div class="card">
+      <div class="pixel-title">⚡ Daily fuel & recovery</div>
+      <div class="grid2">
+        <label>Water (L)<input type="number" step="0.1" value="${log.water||''}" onchange="saveBodyLog('water',this.value)" placeholder="2.5–3.5"></label>
+        <label>Protein (g)<input type="number" value="${log.protein||''}" onchange="saveBodyLog('protein',this.value)" placeholder="110–125"></label>
+        <label>Fat (g)<input type="number" value="${log.fat||''}" onchange="saveBodyLog('fat',this.value)" placeholder="65–75"></label>
+        <label>Sleep (h)<input type="number" step="0.5" value="${log.sleep||''}" onchange="saveBodyLog('sleep',this.value)" placeholder="9–10"></label>
+        <label>Steps<input type="number" value="${log.steps||''}" onchange="saveBodyLog('steps',this.value)" placeholder="8–10k"></label>
+        <label>Cycle day<input type="number" value="${log.cycleDay||''}" onchange="saveBodyLog('cycleDay',this.value)"></label>
+      </div>
+      <label class="chk" style="margin-top:4px;">
+        <input type="checkbox" ${log.creatine?'checked':''} onchange="saveBodyLog('creatine',this.checked)">
+        <span>Creatine 3–5g (GP approved ✓) + extra water</span>
+      </label>
+    </div>
+    <div class="card yellow">
+      <div class="pixel-title">🛡️ Health-first guardrails</div>
+      <div style="font-size:11.5px; line-height:1.4;">
+        • Monthly measurements only (Cycle Day 7–10, same morning).<br>
+        • Never crash diet / low fat — protect cycle, sleep, mood, hair.<br>
+        • If cycle irregular, exhausted or in pain: pause & tell parent/GP.<br>
+        • Goal = strength, consistency, summer glow — not a guaranteed cm promise.
+      </div>
+    </div>
+    <div class="card">
+      <div class="pixel-title">📏 Private monthly measurement</div>
+      <div class="grid3">
+        <label>Date<input type="date" id="mDate" value="${todayISO()}"></label>
+        <label>Cycle day<input type="number" id="mCycle"></label>
+        <label>Weight kg<input type="number" step="0.1" id="mWeight"></label>
+        <label>Waist cm<input type="number" step="0.1" id="mWaist"></label>
+        <label>Glutes cm<input type="number" step="0.1" id="mGlutes"></label>
+        <label>Side proj<input type="number" step="0.1" id="mSide"></label>
+      </div>
+      <button class="primary mini" style="margin-top:5px;" onclick="addMeasurement()">＋ Log check (+50 XP)</button>
+      <div style="margin-top:6px;">
+        ${m.slice().reverse().slice(0,5).map(x=>`<div class="log-item cyan"><b>${x.date}</b> · W ${esc(x.weight||'-')}kg · Waist ${esc(x.waist||'-')} · Glutes ${esc(x.glutes||'-')} · Side ${esc(x.side||'-')}</div>`).join('')||'<div class="sub">No measurements yet — log monthly only ✿</div>'}
+      </div>
+    </div>`;
+}
+function saveBodyLog(k,v){
+  const d=todayISO();
+  if(!state.bodyLogs[d])state.bodyLogs[d]={};
+  state.bodyLogs[d][k]=(k==='creatine')?!!v:v;
+  saveAll();
+  if(k==='water'&&Number(v)>=2.5){addXP(5,'hydration 💧');}
+  if(k==='creatine'&&v){addXP(5,'creatine + water');}
+}
+function addMeasurement(){
+  const entry={
+    date:val('mDate')||todayISO(),cycle:val('mCycle'),weight:val('mWeight'),
+    waist:val('mWaist'),glutes:val('mGlutes'),side:val('mSide')
+  };
+  if(!entry.weight&&!entry.waist&&!entry.glutes){toast('Add at least one number');return;}
+  state.measurements.push(entry);
+  addXP(50,'monthly check 📏');
+  renderWindow('body');
+}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+
+/* ---------- FACE TOOL ---------- */
+function faceTool(){
+  const d=todayISO();
+  if(!state.faceLogs[d])state.faceLogs[d]={am:false,pm:false,spf:false,tint:false,brows:false,dental:false,depuff:false};
+  const f=state.faceLogs[d];
+  const items=[
+    ['am','🌅 AM: cleanse → moisturiser → SPF'],
+    ['spf','☀️ SPF locked in (even UK winter)'],
+    ['pm','🌙 PM: cleanser → niacinamide → moisturiser'],
+    ['tint','💄 Lip tint / balm'],
+    ['brows','👁️ Brows brushed + lashes clean/curled'],
+    ['dental','🦷 Dental: brush + floss'],
+    ['depuff','💆🏽‍♀️ 5-min de-puff + posture']
+  ];
+  return `<div class="card cyan">
+    <div class="pixel-title">✨ Daily glow checklist</div>
+    ${items.map(([k,label])=>`<label class="chk ${f[k]?'done':''}"><input type="checkbox" ${f[k]?'checked':''} onchange="saveFace('${k}',this.checked)"><span>${label}</span></label>`).join('')}
+    <div class="sub" style="margin-top:4px;">Keep it simple · don't scrub bumps · hair products off forehead · if bumps persist ask GP/pharmacist.</div>
+  </div>
+  <div class="card">
+    <div class="pixel-title">🎨 Y2K tropical palette</div>
+    <div class="grid3" style="grid-template-columns:repeat(4,1fr); gap:4px;">
+      ${[['Hibiscus','#FF6BAE'],['Lagoon','#52E5FF'],['Coral','#FF866C'],['Butter','#FFF07A'],['Cream','#FFFDF6'],['Gold','#D6A04C'],['Cocoa','#7A4B2A'],['Denim','#5B7FA6']].map(([n,c])=>`<div><div class="swatch" style="background:${c};"></div><div style="font-size:9px; text-align:center;">${n}</div></div>`).join('')}
+    </div>
+  </div>`;
+}
+function saveFace(k,v){
+  const d=todayISO();
+  if(!state.faceLogs[d])state.faceLogs[d]={};
+  const prev=state.faceLogs[d][k];
+  state.faceLogs[d][k]=!!v;
+  saveAll();
+  if(v&&!prev){
+    addXP(5,'glow ritual ✨');
+    if(k==='am'&&state.faceLogs[d].pm)addXP(10,'AM+PM complete ✨');
+  }
+  renderWindow('face');
+}
+
+/* ---------- HAIR TOOL ---------- */
+function hairTool(){
+  const logs=state.hairLogs||[];
+  return `<div class="card cyan">
+    <div class="pixel-title">🌀 Wash schedule</div>
+    <b>Mon:</b> Full wash + pre-poo + mask<br>
+    <b>Wed:</b> Sweat / co-wash<br>
+    <b>Sat:</b> Full or co-wash (or Fri after Heavy Lower B)
+  </div>
+  <div class="card">
+    <div class="pixel-title">🧴 Your stash</div>
+    <div style="display:flex; flex-wrap:wrap; gap:4px;">
+      ${['Coconut oil (pre-poo)','Aussie Curls Shampoo','Aussie Curls Conditioner','Garnier Curl Green Mask','Umberto Giannini Curl Jelly',"Palmer's Cocoa Leave-In (ends)"].map(p=>`<span class="pill cyan">${p}</span>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="pixel-title">📝 Log a wash day</div>
+    <div class="grid2">
+      <label>Date<input type="date" id="hDate" value="${todayISO()}"></label>
+      <label>Type<select id="hType">
+        <option>Full + Pre-poo + Mask</option>
+        <option>Sweat / Co-Wash</option>
+        <option>Full Wash</option>
+      </select></label>
+      <label>Style<select id="hStyle">
+        <option>Down defined</option>
+        <option>Half-up claw clip</option>
+        <option>Loose plait</option>
+        <option>Side pony + satin</option>
+      </select></label>
+      <label>Refresh done?<select id="hRefresh"><option>Yes</option><option>No</option></select></label>
+    </div>
+    <label class="chk" style="margin-top:4px;"><input type="checkbox" id="hDry" checked><span>100% dry before bed (20:30)</span></label>
+    <button class="primary mini" style="margin-top:5px;" onclick="addHairLog()">＋ Save wash (+30 XP)</button>
+  </div>
+  <div class="pixel-title">📜 Recent washes (${logs.length})</div>
+  ${logs.slice().reverse().slice(0,6).map(x=>`<div class="log-item"><b>${x.date}</b> · ${esc(x.type)} · ${esc(x.style)} · Dry: ${x.dry?'✓':'✗'}</div>`).join('')||'<div class="sub">Log your first wash day ✿</div>'}`;
+}
+function addHairLog(){
+  state.hairLogs.push({
+    date:val('hDate')||todayISO(),type:val('hType'),style:val('hStyle'),
+    refresh:val('hRefresh'),dry:document.getElementById('hDry').checked
+  });
+  addXP(30,'curl queen 🌀');
+  renderWindow('hair');
+}
+
+/* ---------- MINDSET TOOL ---------- */
+const PROMPTS=[
+  'What would my 18-year-old self thank me for today?',
+  'Describe the feeling of summer: how do people feel around me?',
+  'One tiny thing that makes tomorrow smoother:',
+  'Evidence that my habits are working:',
+  'Where did I feel most like myself today?'
+];
+function mindsetTool(){
+  const entries=state.journal||[];
+  return `<div class="card cyan">
+    <div class="pixel-title">💌 Diary / manifestation</div>
+    <label style="display:block; margin-bottom:4px;">Mood / energy (1–10)<input type="number" id="jMood" min="1" max="10" value="8"></label>
+    <label style="display:block; margin-bottom:4px;">Today I am becoming the girl who feels like summer because…<textarea id="jPrompt" placeholder="Write freely ✿"></textarea></label>
+    <label style="display:block; margin-bottom:4px;">Inspired action:<input type="text" id="jAction" placeholder="one tiny aligned step"></label>
+    <div class="row">
+      <button class="primary mini" onclick="addJournal()">✉ Save entry (+15 XP)</button>
+      <button class="mini" onclick="randomPrompt()">🎲 Prompt</button>
+    </div>
+  </div>
+  <div class="pixel-title">📓 Recent (${entries.length})</div>
+  ${entries.slice().reverse().slice(0,5).map(e=>`<div class="log-item cyan"><b>${e.date}</b> · mood ${esc(e.mood)}/10<br>${esc(e.prompt)}${e.action?`<br><i>⚡ ${esc(e.action)}</i>`:''}</div>`).join('')||'<div class="sub">Your first entry will glow here ✿</div>'}`;
+}
+function randomPrompt(){
+  const p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];
+  const el=document.getElementById('jPrompt');
+  if(el)el.value=p+'\n';
+}
+function addJournal(){
+  const prompt=val('jPrompt');
+  if(!prompt){toast('Write something first ✿');return;}
+  state.journal.push({date:todayISO(),mood:val('jMood')||'8',prompt,action:val('jAction')});
+  addXP(15,'diary entry 💌');
+  renderWindow('mindset');
+}
+
+/* ---------- KNOWLEDGE TOOL ---------- */
+const GCSE={
+  'Biology':{mock:'5',target:'6'},'Chemistry':{mock:'5',target:'6'},'Physics':{mock:'5',target:'6'},
+  'Mathematics':{mock:'5-',target:'6'},'History':{mock:'6',target:'7'},
+  'English Language':{mock:'7-',target:'7'},'English Literature':{mock:'7+',target:'7'},'French':{mock:'8-',target:'7'}
+};
+function knowledgeTool(){
+  return `<div class="card cyan">
+    <div class="pixel-title">📚 Year 11 mocks (Nov 2026)</div>
+    <div class="sub" style="margin:0 0 5px;">Ormiston Victory · 48 points · avg grade 6</div>
+    <div style="display:grid; grid-template-columns:1.3fr .5fr .5fr; gap:4px; font-size:12px; font-weight:600;">
+      <b>Subject</b><b>Mock</b><b>Target</b>
+      ${Object.entries(GCSE).map(([n,g])=>`<div>${n}</div><div>${g.mock}</div><div>${g.target}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card yellow">
+    <div class="pixel-title">⏱️ Study engine</div>
+    <div style="font-size:11.5px; line-height:1.45;">
+      • No 6th period: stay 15:05–16:00 → 20m homework + 35m retrieval<br>
+      • Every other night: 30m homework/revision<br>
+      • Sciences: 15m daily active recall<br>
+      • Maths: 15m daily + 1 topic paper/week<br>
+      • History: 1 essay plan/week<br>
+      • Eng/French: maintain quotes & vocab
+    </div>
+    <div class="row" style="margin-top:5px; gap:4px; flex-wrap:wrap;">
+      <button class="primary mini" onclick="startStudyTimer(15)">⏱ 15m</button>
+      <button class="mini" onclick="startStudyTimer(30)">⏱ 30m</button>
+      <button class="mini hot" onclick="logStudyBlock()">✓ Log block (+20 XP)</button>
+    </div>
+    <div id="studyTimerDisplay" class="sub" style="margin:4px 0 0; font-weight:700; color:#c43284;"></div>
+  </div>
+  <div class="card">
+    <div class="pixel-title">📝 Past paper log</div>
+    <div class="row" style="gap:4px;">
+      <select id="paperSub" style="flex:1.2;">${Object.keys(GCSE).map(s=>`<option>${s}</option>`).join('')}</select>
+      <input type="text" id="paperNote" placeholder="Topic / grade" style="flex:1.3;">
+      <button class="mini primary" onclick="addPaper()">＋</button>
+    </div>
+    <div style="margin-top:5px;">
+      ${(state.papers||[]).slice().reverse().slice(0,5).map(p=>`<div class="log-item cyan"><b>${esc(p.sub)}</b> — ${esc(p.note)}</div>`).join('')||'<div class="sub">No papers logged yet ✿</div>'}
+    </div>
+  </div>`;
+}
+let studyTimerInt=null;
+function startStudyTimer(mins){
+  let sec=mins*60;
+  const disp=document.getElementById('studyTimerDisplay');
+  if(studyTimerInt)clearInterval(studyTimerInt);
+  const tick=()=>{
+    if(sec<=0){
+      clearInterval(studyTimerInt);studyTimerInt=null;
+      if(disp)disp.textContent='✓ Timer done! Log block for +20 XP ✿';
+      toast('Study timer finished! 📚✨');
+      return;
+    }
+    const m=Math.floor(sec/60),s=sec%60;
+    if(disp)disp.textContent=`⏱ ${m}:${String(s).padStart(2,'0')} — lock in mode 🌴`;
+    sec--;
+  };
+  tick();studyTimerInt=setInterval(tick,1000);
+}
+function logStudyBlock(){
+  const d=todayISO();
+  state.studyLogs[d]=(state.studyLogs[d]||0)+1;
+  addXP(20,'study block 📚');
+  renderWindow('knowledge');
+}
+function addPaper(){
+  const sub=val('paperSub'),note=val('paperNote');
+  if(!note){toast('Add a topic/grade');return;}
+  state.papers.push({sub,note,date:todayISO()});
+  addXP(15,'past paper 🏝️');
+  renderWindow('knowledge');
+}
+
+/* ---------- FINANCE TOOL ---------- */
+function financeTool(){
+  const list=state.moneyLogs||[];
+  return `<div class="card cyan">
+    <div class="pixel-title">💷 Weekly 10-min money check</div>
+    <div class="grid2">
+      <label>Spent £<input type="number" step="0.01" id="mSpend"></label>
+      <label>Saved £<input type="number" step="0.01" id="mSaved"></label>
+      <label>Need or Want<select id="mNW"><option>Need</option><option>Want</option></select></label>
+      <label>Cost-per-use<select id="mCPU"><option>Good value</option><option>Pause / skip</option></select></label>
+    </div>
+    <label style="display:block; margin-top:4px;">Note<input type="text" id="mNote" placeholder="Vinted find?"></label>
+    <button class="primary mini" style="margin-top:5px;" onclick="addMoney()">＋ Save check (+15 XP)</button>
+  </div>
+  <div class="pixel-title">🐚 Recent (${list.length})</div>
+  ${list.slice().reverse().slice(0,6).map(x=>`<div class="log-item cyan"><b>${x.date}</b> · Spent £${esc(x.spend||'0')} · Saved £${esc(x.saved||'0')} · ${esc(x.nw)} · ${esc(x.cpu)}</div>`).join('')||'<div class="sub">No money checks logged yet ✿</div>'}`;
+}
+function addMoney(){
+  state.moneyLogs.push({date:todayISO(),spend:val('mSpend'),saved:val('mSaved'),nw:val('mNW'),cpu:val('mCPU'),note:val('mNote')});
+  addXP(15,'money mind 💷');
+  renderWindow('finance');
+}
+
+/* ---------- SOCIAL TOOL ---------- */
+function socialTool(){
+  const reps=state.socialLogs||[];
+  return `<div class="card cyan">
+    <div class="pixel-title">💬 Social spark plan</div>
+    <div class="sub" style="margin:0;">You're great 1:1 & emotionally aware — we just practise approaching first & warm presence.</div>
+    <div style="font-size:11.5px;">
+      • 1 low-stakes approach / week<br>
+      • 1 friendship message / week<br>
+      • Eye contact, smile, warm tone, open posture
+    </div>
+  </div>
+  <div class="card">
+    <div class="pixel-title">＋ Log a rep</div>
+    <div class="grid2">
+      <label>Type<select id="sType">
+        <option>Low-stakes approach</option><option>Friendship message</option>
+        <option>Presence / charisma drill</option><option>Boundary / say no</option><option>Conflict repair</option>
+      </select></label>
+      <label>Where<select id="sWhere">
+        <option>School</option><option>Cheer / club</option><option>Online / Discord</option><option>Family</option>
+      </select></label>
+    </div>
+    <label style="display:block; margin-top:4px;">Note<input type="text" id="sNote" placeholder="How did it feel?"></label>
+    <button class="primary mini" style="margin-top:5px;" onclick="addSocial()">＋ Log rep (+15 XP)</button>
+  </div>
+  <div class="pixel-title">🌴 Recent (${reps.length})</div>
+  ${reps.slice().reverse().slice(0,6).map(r=>`<div class="log-item"><b>${r.date}</b> · ${esc(r.type)} (${esc(r.where)})${r.note?' — '+esc(r.note):''}</div>`).join('')||'<div class="sub">No reps yet — start tiny ✿</div>'}`;
+}
+function addSocial(){
+  state.socialLogs.push({date:todayISO(),type:val('sType'),where:val('sWhere'),note:val('sNote')});
+  addXP(15,'social spark 💬');
+  renderWindow('social');
+}
+
+/* ---------- QUESTS & BOSSES ---------- */
+function htmlQuests(){
+  const quests=todaysQuests();
+  const d=todayISO();
+  if(state.quests.daily.date!==d)state.quests.daily={date:d,claimed:{}};
+  const wk=weekKey();
+  if(state.quests.weekly.week!==wk)state.quests.weekly={week:wk,claimed:{}};
+  const monthKey=todayISO().slice(0,7);
+  const bossClaimed=!!state.checkpoints['boss-'+monthKey];
+  return `
+    <div class="pixel-title">✨ Daily Quests</div>
+    ${quests.map(q=>{
+      const doneQ=q.check();
+      const claimed=state.quests.daily.claimed[q.id];
+      return `<div class="quest ${doneQ?'done':''}">
+        <span class="q-emo">${q.emo}</span>
+        <div class="q-txt">${q.label}<div class="q-xp">+${q.xp} XP</div></div>
+        ${claimed?'<span class="pill green">✓</span>':`<button class="mini ${doneQ?'hot':''}" ${doneQ?'':'disabled'} onclick="claimDaily('${q.id}')">Claim</button>`}
+      </div>`;
+    }).join('')}
+    <div class="pixel-title" style="margin-top:8px;">🗓️ Weekly Quests</div>
+    ${WEEKLY_QUESTS.map(q=>{
+      const doneQ=q.check();
+      const claimed=state.quests.weekly.claimed[q.id];
+      return `<div class="quest ${doneQ?'done':''}">
+        <span class="q-emo">${q.emo}</span>
+        <div class="q-txt">${q.label}<div class="q-xp">+${q.xp} XP</div></div>
+        ${claimed?'<span class="pill green">✓</span>':`<button class="mini ${doneQ?'hot':''}" ${doneQ?'':'disabled'} onclick="claimWeekly('${q.id}')">Claim</button>`}
+      </div>`;
+    }).join('')}
+    <div class="pixel-title" style="margin-top:8px;">👑 Monthly Boss</div>
+    <div class="card yellow">
+      <b>${monthKey} Boss Checklist</b>
+      <div style="font-size:11.5px; line-height:1.5; margin-top:3px;">
+        ☐ 24 workout sessions<br>
+        ☐ 12 hair wash days · 0 tight ties<br>
+        ☐ 28 days SPF/skincare<br>
+        ☐ GCSE past paper progress<br>
+        ☐ 4 social reps + 4 money checks<br>
+        ☐ Monthly measurement (Cycle Day 7–10)<br>
+        ☐ Sleep 8–10h & cycle regular
+      </div>
+      ${bossClaimed?'<div class="pill green" style="margin-top:5px;">✓ Boss claimed this month</div>':`<button class="hot mini" style="margin-top:5px;" onclick="claimBoss('${monthKey}')">🌺 Claim boss (+150 XP + 1 token)</button>`}
+    </div>
+    <div class="pixel-title" style="margin-top:8px;">🏆 Season Map</div>
+    <div class="card cyan" style="font-size:12px; line-height:1.5;">
+      <b>Prologue</b> · 26–31 Dec 2026 — setup, bands arrive 27 Dec<br>
+      <b>Winter L1</b> · Jan–Mar 2027 — GCSE engine + body consistency<br>
+      <b>Spring L2</b> · Apr–Jun 2027 — GCSE exam boss + style<br>
+      <b>Summer L3</b> · Jul–Sep 2027 — post-GCSE glow + Sixth Form<br>
+      <b>Autumn L4</b> · Oct–Dec 2027 — sixth form routine<br>
+      <b>16→17</b> · 19 Aug 2027–2028 — big age level<br>
+      <b>17→18</b> · 19 Aug 2028–19 Aug 2029 — final boss 🌺
+    </div>`;
+}
+function claimWeekly(qid){
+  const q=WEEKLY_QUESTS.find(x=>x.id===qid);
+  if(!q)return;
+  if(!q.check())return;
+  const wk=weekKey();
+  if(state.quests.weekly.week!==wk)state.quests.weekly={week:wk,claimed:{}};
+  if(state.quests.weekly.claimed[qid])return;
+  state.quests.weekly.claimed[qid]=true;
+  addXP(q.xp,'weekly quest 🗓️');
+  state.inventory.shells=(state.inventory.shells||0)+2;
+  saveAll();renderWindow('quests');
+}
+function claimBoss(monthKey){
+  if(state.checkpoints['boss-'+monthKey])return;
+  state.checkpoints['boss-'+monthKey]=true;
+  addXP(150,'monthly boss 🌺');
+  state.inventory.tokens=(state.inventory.tokens||0)+1;
+  checkBadges();
+  saveAll();renderWindow('quests');
+}
+
+/* ---------- INVENTORY ---------- */
+function htmlInventory(){
+  const li=levelInfo();
+  const earned=state.badges||[];
+  return `
+    <div class="row" style="margin-bottom:7px;">
+      <div>
+        <div class="pixel-title" style="margin:0;">🐬 Inventory</div>
+        <div class="sub" style="margin:2px 0 0;">collect summer tokens ✿</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="pill yellow">🐚 ${li.shells}</span>
+        <span class="pill">🌺 ${state.inventory.tokens||0}</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="text-align:center;"><div style="font-size:28px;">🐬</div><b>Lagoon Pass</b><div class="sub" style="margin:0;">Lv 2 unlock</div></div>
+      <div class="card cyan" style="text-align:center;"><div style="font-size:28px;">🌺</div><b>Hibiscus Token</b><div class="sub" style="margin:0;">Boss reward</div></div>
+      <div class="card yellow" style="text-align:center;"><div style="font-size:28px;">🐚</div><b>Shell Purse</b><div class="sub" style="margin:0;">10 XP = 1 shell</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:28px;">🦋</div><b>Butterfly Clip</b><div class="sub" style="margin:0;">7-day streak</div></div>
+    </div>
+    <div class="pixel-title" style="margin-top:7px;">🏅 Badges</div>
+    <div style="display:flex; flex-wrap:wrap; gap:5px;">
+      ${BADGES.map(b=>{
+        const has=earned.includes(b.id);
+        return `<div class="badge ${has?'':'locked'}" title="${b.desc}">
+          <span class="emo">${b.emoji}</span><b>${b.name}</b>
+          <span style="font-size:9px;">${has?'✓ earned':b.desc}</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card yellow" style="margin-top:7px;">
+      <b>Next milestone:</b> ${li.inLvl>=200?'Almost next level ✿':`${200-li.inLvl} XP to next level sparkle`}
+    </div>`;
+}
+
+/* =========================================================
+   HUD / GLOBAL OS
+   ========================================================= */
+function updateHUD(){
+  const li=levelInfo();
+  document.getElementById('trayStreak').textContent=`🔥 ${state.streak}`;
+  document.getElementById('trayXP').textContent=`⭐ ${state.xp}`;
+  document.getElementById('trayLevel').textContent=`Lv ${li.lvl}`;
+  document.getElementById('startLevelTag').textContent=`Lv ${li.lvl} · ${li.rank.name}`;
+  document.getElementById('startHi').textContent=`✿ ${state.avatar} ${state.name}`;
+  saveAll();
+}
+function buildStartGrid(){
+  document.getElementById('startGrid').innerHTML=ICON_ORDER.map(id=>{
+    const d=WIN_DEFS[id];
+    return `<div class="start-item" onclick="openWindow('${id}')"><span>${d.icon}</span><span>${d.title}</span></div>`;
+  }).join('');
+}
+function toggleStart(){document.getElementById('startMenu').classList.toggle('open');}
+function closeStart(){document.getElementById('startMenu').classList.remove('open');}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#startMenu')&&!e.target.closest('#startBtn'))closeStart();
+});
+
+const OS={
+  toggleStart,
+  mvdToday(){
+    const d=todayISO();
+    if(state.mvd[d]){toast('MVD already used today ✿');return;}
+    state.mvd[d]=true;
+    touchStreak();
+    state.xp=(state.xp||0)+5;
+    addXP(0);
+    toast('⚡ MVD used — streak saved');
+    saveAll();updateHUD();refreshOpenWindows();
+  },
+  freezeStreak(){
+    const m=todayISO().slice(0,7);
+    if(state.freezeMonth!==m){state.freezeMonth=m;state.freezesUsed=0;}
+    if(state.freezesUsed>=2){toast('No freezes left this month ❄');return;}
+    const y=new Date();y.setDate(y.getDate()-1);
+    const yISO=y.toISOString().slice(0,10);
+    state.lastStreakDate=yISO;
+    state.freezesUsed++;
+    saveAll();updateHUD();toast(`❄ Streak freeze used (${state.freezesUsed}/2 this month)`);
+  },
+  exportData(){
+    const blob=new Blob([JSON.stringify({user:currentUser,profile:state},null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`summeros-${currentUser}-${todayISO()}.json`;
+    a.click();
+    toast('Exported backup 💾');
+  },
+  importData(ev){
+    const file=ev.target.files[0];
+    if(!file)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(data.profile){
+          state=Object.assign(freshProfile({username:currentUser,name:'You',avatar:'🌺',birthday:'2011-08-19',vibe:'summer'}),data.profile);
+          saveAll();location.reload();
+        }else toast('Invalid backup file');
+      }catch(e){toast('Could not read backup');}
+    };
+    r.readAsText(file);
+  },
+  logout(){
+    localStorage.removeItem(CURRENT_KEY);
+    currentUser=null;state=null;
+    location.reload();
+  }
+};
+window.OS=OS;
+
+/* ---------- CLOCK ---------- */
+function tickClock(){
+  const n=new Date();
+  document.getElementById('clockBox').textContent=
+    `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+}
+setInterval(tickClock,1000);
+
+/* ---------- BOOT ---------- */
+function enterApp(isNew){
+  if(!accounts[currentUser]){location.reload();return;}
+  state=Object.assign(freshProfile({username:currentUser,name:currentUser,avatar:'🌺',birthday:'2011-08-19',vibe:'summer'}),accounts[currentUser].profile);
+  winPositions=Object.assign({},state.winPos||{});
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('desktop').classList.add('on');
+  buildDesktopIcons();
+  buildStartGrid();
+  updateHUD();
+  tickClock();
+  const isMobile=window.innerWidth<720;
+  const defaults=isMobile
+    ?{dashboard:{x:6,y:8},habits:{x:14,y:60},profile:{x:10,y:120},quests:{x:20,y:180},inventory:{x:12,y:250}}
+    :{dashboard:{x:190,y:20},profile:{x:610,y:24},habits:{x:210,y:250},quests:{x:600,y:260},inventory:{x:380,y:120}};
+  Object.keys(defaults).forEach(id=>{if(!winPositions[id])winPositions[id]=defaults[id];});
+  if(isNew){
+    state.openWins=['dashboard','habits','profile','quests','inventory'];
+    saveAll();
+  }
+  const toOpen=(state.openWins&&state.openWins.length)?state.openWins:['dashboard','habits','quests'];
+  toOpen.forEach((id,i)=>setTimeout(()=>openWindow(id),i*70));
+  setTimeout(()=>toast(isNew?'Welcome to SummerOS ✿ drag windows by their title bars!':'Welcome back ✿'),600);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  buildAvatarPicker();
+  tickClock();
+  if(currentUser&&accounts[currentUser]){
+    enterApp(false);
+  }else{
+    document.getElementById('authScreen').classList.remove('hidden');
+  }
+});
+</script>
+</body>
+</html>
