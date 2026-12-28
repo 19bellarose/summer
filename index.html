@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#ff5fa8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>SummerOS v5 ✿ Rex Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Gaegu:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff5fa8; --pink-hot:#ff2f93; --pink-soft:#ffb8dc; --pink-pale:#fff0f8;
+  --cyan:#3fe0ff; --cyan-deep:#12a9d6; --cyan-pale:#e9fcff;
+  --coral:#ff866c; --yellow:#ffe86b; --sun:#ffb347; --cream:#fffdf6;
+  --gold:#d6a04c; --cocoa:#7a4b2a; --green:#2ed39a;
+  --ink:#4a2644; --ink-soft:#8a5f80;
+  --win-bg:rgba(255,250,253,.95); --win-border:#ff7eb9;
+  --os-font:'Baloo 2';
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;overflow:hidden;font-family:var(--os-font),'Baloo 2',cursive,system-ui;color:var(--ink);background:#ff9fd1;}
+button,input,select,textarea{font-family:inherit;}
+.pix{font-family:'Silkscreen',monospace;}
+
+/* AUTH */
+#authScreen{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 15% 20%,#fff7c2 0 6%,transparent 26%),radial-gradient(circle at 85% 15%,#ff5fa888 0 10%,transparent 35%),linear-gradient(180deg,#ff9fd1 0%,#ffb8a2 40%,#ffe08a 75%,#fff3c4 100%);}
+#authScreen.hidden{display:none;}
+.auth-float{position:absolute;font-size:34px;opacity:.85;animation:floaty 7s ease-in-out infinite;pointer-events:none;}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-16px) rotate(7deg);}}
+.auth-card{position:relative;z-index:2;width:min(420px,calc(100vw - 18px));max-height:calc(100vh - 18px);overflow-y:auto;background:rgba(255,250,253,.97);border:3px solid #ff7eb9;border-radius:24px;box-shadow:6px 6px 0 rgba(255,95,168,.42),0 24px 60px rgba(150,30,90,.35),inset 0 0 0 3px #fff;padding:18px;}
+.auth-logo{text-align:center;margin-bottom:6px}
+.auth-logo h1{font-size:30px;margin:0;color:#e0449b;text-shadow:2px 2px 0 #ffe0f0}
+.auth-logo p{margin:2px 0 0;font-family:'Gaegu',cursive;font-size:17px;color:#8b5a80}
+.auth-tabs{display:flex;gap:6px;margin:10px 0 12px}
+.auth-tab{flex:1;padding:8px;border-radius:12px;border:2px solid #ffb0d8;background:#fff;font-weight:800;font-size:13px;color:#b3307a;cursor:pointer}
+.auth-tab.on{background:linear-gradient(180deg,#ff9fd1,#ff5fa8);color:#fff;border-color:#d43f8d;box-shadow:0 3px 0 #b72e78}
+.auth-field{margin-bottom:9px}
+.auth-field label{display:block;font-weight:700;font-size:12px;color:#9c3d7b;margin-bottom:3px;padding-left:4px}
+.auth-field input,.auth-field select{width:100%;font-size:14px;padding:8px 11px;border-radius:12px;border:2px solid #ffb0d8;background:#fff;outline:none;color:var(--ink)}
+.avatar-pick{display:flex;flex-wrap:wrap;gap:5px}
+.avatar-pick button{font-size:20px;width:36px;height:36px;border-radius:10px;border:2px solid #ffc3e3;background:#fff;cursor:pointer;padding:0}
+.avatar-pick button.on{background:#ffe3f2;border-color:#ff5fa8;transform:scale(1.08)}
+.auth-submit{width:100%;margin-top:6px;padding:10px;font-size:15px;border-radius:14px;border:2px solid #d43f8d;background:linear-gradient(180deg,#ff9fd1,#ff5fa8);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b72e78}
+.auth-err{color:#d6206b;font-size:12px;font-weight:700;min-height:16px;margin-top:5px;text-align:center}
+.auth-note{font-size:10.5px;color:#a97f9c;text-align:center;margin-top:8px}
+
+/* JUNGLE INTRO CUTSCENE */
+#introCutscene{position:fixed;inset:0;z-index:25000;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,#ffe88c66 0%,transparent 48%),linear-gradient(180deg,#1a4731 0%,#2d6a4f 50%,#40916c 100%);color:#fff;text-align:center;padding:20px;overflow:hidden}
+#introCutscene.open{display:flex}
+.fern{position:absolute;font-size:90px;transition:transform 0.9s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:3}
+#fernL{left:-20px;bottom:10%;transform:translateX(0)}
+#fernR{right:-20px;bottom:10%;transform:translateX(0) scaleX(-1)}
+#introCutscene.parted #fernL{transform:translateX(-110%) rotate(-18deg)}
+#introCutscene.parted #fernR{transform:translateX(110%) scaleX(-1) rotate(-18deg)}
+.firefly{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff799;box-shadow:0 0 12px #ffe86b;animation:ffly 4s ease-in-out infinite}
+@keyframes ffly{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-18px)}}
+#introRexCanvas{image-rendering:pixelated;border-radius:20px;background:rgba(255,255,255,.12);border:3px solid rgba(255,232,107,.5);box-shadow:0 12px 40px rgba(0,0,0,.35);cursor:pointer}
+.intro-box{position:relative;z-index:4;max-width:380px;background:rgba(255,250,253,.95);color:var(--ink);border:3px solid #ff7eb9;border-radius:20px;padding:14px 16px;margin-top:14px;box-shadow:4px 4px 0 rgba(255,95,168,.5)}
+
+/* DESKTOP & THEMES */
+#desktop{position:fixed;inset:0;overflow:hidden;display:none;user-select:none;transition:background .4s}
+#desktop.on{display:block}
+#desktop.theme-hibiscus{
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.65) 0 4%,transparent 18%),
+             radial-gradient(circle at 86% 12%,rgba(255,232,107,.75) 0 7%,transparent 26%),
+             radial-gradient(circle at 78% 80%,rgba(255,95,168,.5) 0 12%,transparent 44%),
+             linear-gradient(180deg,#ff85bc 0%,#ffad9e 35%,#ffd47d 72%,#fff2b2 100%);
+}
+#desktop.theme-lagoon{
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.78) 0 4%,transparent 18%),
+             radial-gradient(circle at 85% 12%,rgba(255,232,107,.65) 0 6%,transparent 24%),
+             linear-gradient(180deg,#7fe7ff 0%,#4dd6ff 30%,#8ff3ff 55%,#ffe0f0 78%,#ffd1b8 100%);
+}
+#bg-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:.08;background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 3px)}
+.petal{position:fixed;z-index:1;pointer-events:none;font-size:20px;opacity:.75;animation:petalFall linear infinite}
+@keyframes petalFall{0%{transform:translateY(-10vh) rotate(0);}100%{transform:translateY(110vh) rotate(360deg);}}
+
+/* HIDDEN DAILY TRINKET */
+#hiddenTrinket{position:fixed;z-index:4;font-size:24px;cursor:pointer;filter:drop-shadow(0 0 8px #ffe86b);animation:floaty 3s ease-in-out infinite;transition:transform .2s}
+#hiddenTrinket:hover{transform:scale(1.3)}
+
+/* FREE-DRAG ICONS & STICKERS */
+#iconsLayer{position:fixed;inset:0 0 44px 0;z-index:5;pointer-events:none}
+.desk-icon{position:absolute;width:78px;text-align:center;cursor:pointer;pointer-events:auto;touch-action:none;transition:transform .12s}
+.desk-icon:hover{transform:scale(1.06)}
+body.arrange-mode .desk-icon{outline:2px dashed #ff2f93;border-radius:12px;background:rgba(255,255,255,.25);cursor:grab}
+.desk-icon .bubble{width:44px;height:44px;margin:0 auto 2px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 30% 25%,#fff 0 18%,var(--pink-pale) 45%,#ffc4e1 100%);border:2px solid #fff;outline:1.5px solid rgba(255,95,168,.65);box-shadow:0 4px 10px rgba(255,90,170,.35)}
+.desk-icon.alt .bubble{background:radial-gradient(circle at 30% 25%,#fff 0 18%,#dffbff 45%,#86ecff 100%);outline-color:rgba(18,169,214,.7)}
+.desk-icon .lbl{font-size:10px;font-weight:800;line-height:1.05;color:#fff;text-shadow:1px 1px 0 #d63f8e,-1px -1px 0 #d63f8e,1px -1px 0 #d63f8e,-1px 1px 0 #d63f8e,0 2px 4px rgba(120,30,80,.6)}
+
+.desk-sticker{position:absolute;z-index:6;font-size:34px;cursor:grab;pointer-events:auto;touch-action:none;filter:drop-shadow(0 3px 6px rgba(120,30,80,.25));user-select:none}
+body.arrange-mode .desk-sticker{outline:2px dashed #3fe0ff;border-radius:10px}
+
+/* FLOATING REX PET WIDGET */
+#rexWidget{position:fixed;right:14px;bottom:56px;z-index:7;width:190px;background:rgba(255,250,253,.94);border:2.5px solid #ff7eb9;border-radius:20px;padding:8px;box-shadow:4px 4px 0 rgba(255,95,168,.4),0 10px 24px rgba(140,30,90,.25);text-align:center;touch-action:none;cursor:pointer}
+#rexWidgetCanvas{width:136px;height:102px;image-rendering:pixelated;border-radius:12px;background:linear-gradient(180deg,#d8f8e1,#a8e6cf);border:1.5px solid #74c69d;display:block;margin:0 auto 4px}
+#rexWidget .r-name{font-family:'Silkscreen',monospace;font-size:11px;color:#d6338a}
+#rexWidget .r-mood{font-size:11px;font-weight:700;color:#6c465f}
+#rexWidget .r-btns{display:flex;gap:3px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+
+/* WINDOWS */
+.os-window{position:absolute;z-index:10;min-width:290px;max-width:min(580px,calc(100vw - 10px));background:var(--win-bg);backdrop-filter:blur(10px);border:2.5px solid var(--win-border);border-radius:18px 18px 12px 12px;box-shadow:4px 4px 0 rgba(255,95,168,.38),0 16px 40px rgba(255,70,160,.26),0 0 0 2px #fff inset;display:flex;flex-direction:column;overflow:hidden;animation:popIn .16s ease-out}
+@keyframes popIn{from{opacity:.4;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.os-window.hidden{display:none}
+.os-window.maximized{left:4px !important;top:4px !important;width:calc(100vw - 8px) !important;max-width:none !important;height:calc(100vh - 50px) !important;max-height:none !important;border-radius:12px}
+.win-titlebar{height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 11px;cursor:grab;touch-action:none;background:linear-gradient(90deg,#ff7fbe 0%,#ff9fd2 40%,#ffe86b 72%,#3fe0ff 100%);color:#fff;font-weight:800;font-size:13px;border-bottom:2px solid #fff;text-shadow:1px 1px 0 rgba(140,30,95,.55)}
+.win-controls{display:flex;gap:3px}
+.win-btn{width:21px;height:21px;border-radius:6px;border:1.5px solid #fff;background:linear-gradient(180deg,#fff5fb,#ffd0e8);color:#c73886;font-weight:900;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0}
+.win-btn.close{background:linear-gradient(180deg,#ffd9e8,#ff89b5);color:#fff}
+.win-body{padding:11px 12px 13px;overflow-y:auto;max-height:min(76vh,660px);font-size:13px;line-height:1.4;user-select:text}
+.win-body::-webkit-scrollbar{width:8px}.win-body::-webkit-scrollbar-thumb{background:linear-gradient(#ff8ac6,#6fe3ff);border-radius:8px}
+
+/* UI ELEMENTS */
+.pixel-title{font-family:'Silkscreen',monospace;font-size:11px;color:#d6338a;margin:0 0 6px;display:flex;align-items:center;gap:5px}
+.sub{font-family:'Gaegu',cursive;font-size:15px;color:var(--ink-soft);margin:2px 0 8px;line-height:1.25}
+.card{background:linear-gradient(180deg,#fff,#fff4fa);border:1.5px solid #ffb1d8;border-radius:14px;padding:9px 10px;margin-bottom:8px;box-shadow:0 2px 0 #ffd9ec}
+.card.cyan{background:linear-gradient(180deg,#fff,#ecfcff);border-color:#8ce9ff;box-shadow:0 2px 0 #c9f5ff}
+.card.yellow{background:linear-gradient(180deg,#fffef2,#fff7c8);border-color:#f5da68;box-shadow:0 2px 0 #fbeaa4}
+.card.green{background:linear-gradient(180deg,#fff,#eafff6);border-color:#87ebc4;box-shadow:0 2px 0 #c6f7e3}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#ffe3f2;color:#c43284;border:1.5px solid #ffadd6}
+.pill.cyan{background:#dffaff;color:#0c7fa8;border-color:#88e7ff}
+.pill.yellow{background:#fff8c4;color:#8a6b00;border-color:#f0d95c}
+.pill.green{background:#dfffef;color:#0b7a52;border-color:#87ebc4}
+button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;border:1.5px solid #d43f8d;background:linear-gradient(180deg,#fff,#ffd9ec);color:#b52e79;font-weight:800;font-size:12px;padding:5px 10px;box-shadow:0 2px 0 #e78cbd}
+button:active{transform:translateY(1px)}
+button.primary{border-color:#19a7d6;background:linear-gradient(180deg,#aef5ff,#5ee1ff);color:#07546e;box-shadow:0 2px 0 #1ea4d1}
+button.hot{border-color:#d43f8d;background:linear-gradient(180deg,#ff9fd1,#ff5fa8);color:#fff;box-shadow:0 3px 0 #b72e78}
+button.mini{padding:3px 7px;font-size:11px;border-radius:8px}
+button:disabled{opacity:.45;cursor:default;pointer-events:none}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{font-family:inherit;font-size:13px;color:var(--ink);background:#fff;border:1.5px solid #ffaad5;border-radius:10px;padding:5px 9px;outline:none;width:100%}
+label.chk{display:flex;align-items:flex-start;gap:8px;padding:5px 6px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+label.chk input{accent-color:#ff5fa8;width:16px;height:16px;margin-top:2px;flex:0 0 auto}
+label.chk.done{color:#a96c93;text-decoration:line-through}
+.progress-mini{height:9px;border-radius:99px;background:#ffe3f2;overflow:hidden;border:1px solid #ffacd6}
+.progress-mini>i{display:block;height:100%;background:linear-gradient(90deg,#ff74b8,#6de5ff);transition:width .3s}
+.tab-row{display:flex;gap:4px;margin-bottom:7px;flex-wrap:wrap}
+.tab-row button.on{background:#ff5fa8;color:#fff;border-color:#d43f8d}
+.log-item{font-size:12px;padding:6px 8px;border-radius:10px;background:#fff;border-left:3.5px solid #ff7eb9;margin-bottom:5px}
+.log-item.cyan{border-left-color:#20b9e8}
+.quest{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;margin-bottom:6px;background:#fff;border:1.5px solid #ffc3e3}
+.quest.done{background:linear-gradient(180deg,#fff,#eafff6);border-color:#87ebc4}
+.quest .q-emo{font-size:20px}.quest .q-txt{flex:1;font-size:12.5px;font-weight:700}.quest .q-xp{font-size:10.5px;color:#c43284;font-weight:800}
+
+/* REX DEN & WORLD CANVAS */
+.den-stage{position:relative;width:100%;border-radius:16px;overflow:hidden;border:2.5px solid #ff9fd2;box-shadow:0 4px 0 #ffd4ea;margin-bottom:8px;touch-action:none}
+#denCanvas{width:100%;height:auto;aspect-ratio:480/280;display:block;image-rendering:pixelated;cursor:grab}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px}
+.shop-card{background:#fff;border:1.5px solid #ffc4e2;border-radius:12px;padding:7px;text-align:center}
+.shop-card .s-emo{font-size:28px}
+.shop-card .s-name{font-weight:800;font-size:11.5px;color:#9c2c70;margin:2px 0}
+.shop-card .s-price{font-size:10.5px;color:#8a5f80;margin-bottom:4px}
+
+/* MINI-GAMES */
+#minigameCanvas{width:100%;height:auto;aspect-ratio:440/260;display:block;border-radius:14px;border:2px solid #74c69d;background:linear-gradient(180deg,#d8f8e1,#95d5b2);touch-action:none;cursor:pointer}
+.fern-btn{font-size:48px;background:#fff;border:2px solid #74c69d;border-radius:16px;padding:12px 18px;box-shadow:0 4px 0 #52b788}
+
+/* TASKBAR & START MENU */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:44px;z-index:8000;display:flex;align-items:center;gap:5px;padding:0 6px;background:linear-gradient(180deg,#ffd9ee 0%,#ff9fd2 45%,#6fe4ff 100%);border-top:2px solid #fff;box-shadow:0 -4px 16px rgba(255,90,170,.35)}
+#startBtn{height:31px;padding:0 11px;border-radius:10px;border:2px solid #fff;background:linear-gradient(180deg,#fff,#ffd0e8 60%,#ff9fd1);color:#b52877;font-weight:800;font-size:12.5px}
+#arrangeBtn{height:31px;padding:0 8px;border-radius:10px;border:1.5px solid #fff;background:rgba(255,255,255,.85);color:#b02878;font-size:11px;font-weight:800}
+#arrangeBtn.on{background:#ff2f93;color:#fff}
+#taskbar-tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;height:32px;align-items:center}
+.task-tab{height:27px;padding:0 9px;border-radius:9px;border:1.5px solid #fff;background:rgba(255,255,255,.78);color:#a72b74;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
+.task-tab.active{background:#fff;border-color:#ff5fa8}
+#tray{display:flex;align-items:center;gap:4px;flex:0 0 auto;font-size:11px;font-weight:800}
+.tray-pill{background:rgba(255,255,255,.9);color:#b02878;border:1.5px solid #fff;border-radius:999px;padding:2px 7px;font-size:11px}
+#clockBox{font-family:'Silkscreen',monospace;font-size:12px;color:#fff;text-shadow:1px 1px 0 #b52c7a}
+
+#startMenu{position:fixed;left:6px;bottom:48px;width:min(330px,calc(100vw - 12px));z-index:8500;background:rgba(255,248,253,.97);border:2.5px solid #ff5fa8;border-radius:18px;box-shadow:4px 4px 0 rgba(255,95,168,.45);padding:9px;display:none}
+#startMenu.open{display:block}
+.start-head{background:linear-gradient(90deg,#ff7fbe,#ffe86b 55%,#3fe0ff);color:#fff;font-weight:800;padding:8px 10px;border-radius:12px;margin-bottom:7px;font-size:12.5px;display:flex;justify-content:space-between}
+.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:7px;max-height:240px;overflow-y:auto}
+.start-item{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:9px;background:#fff;border:1.5px solid #ffc3e3;cursor:pointer;font-size:11.5px;font-weight:700}
+
+#toasts{position:fixed;top:12px;right:12px;z-index:9500;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:rgba(255,255,255,.96);border:2px solid #ff7eb9;color:#b42979;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:800;box-shadow:0 4px 14px rgba(255,80,170,.35);animation:toastIn .2s ease-out,toastOut .3s ease-in 2.4s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.92)}}
+
+@media (max-width:700px){
+  #rexWidget{width:144px;right:6px;bottom:50px;padding:5px}
+  #rexWidgetCanvas{width:110px;height:82px}
+  #tray .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen" class="hidden">
+  <span class="auth-float" style="top:8%;left:6%">🌺</span>
+  <span class="auth-float" style="top:16%;right:8%;animation-delay:-2s">🐯</span>
+  <span class="auth-float" style="bottom:14%;left:10%;animation-delay:-3s">🐚</span>
+  <span class="auth-float" style="bottom:10%;right:11%;animation-delay:-1s">✨</span>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>✿ SummerOS v5 ✿</h1>
+      <p>life curriculum + Rex the golden tiger cub</p>
+    </div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab on" id="tabSignup" onclick="switchAuthTab('signup')">Sign up</button>
+      <button type="button" class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Log in</button>
+    </div>
+    <div id="signupForm">
+      <div class="auth-field"><label>What should we call you?</label><input type="text" id="suName" maxlength="20" placeholder="e.g. Bella"></div>
+      <div class="auth-field"><label>Username</label><input type="text" id="suUser" maxlength="16" placeholder="e.g. summerbella"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="suPass" maxlength="24" placeholder="4+ characters"></div>
+      <div class="auth-field"><label>Birthday</label><input type="date" id="suBirth" value="2008-08-19"></div>
+      <div class="auth-field"><label>Pick your fallback emoji</label><div class="avatar-pick" id="avatarPick"></div></div>
+      <button type="button" class="auth-submit" onclick="doSignup()">Create my SummerOS &amp; Meet Rex 🐯</button>
+      <div class="auth-err" id="signupErr"></div>
+    </div>
+    <div id="loginForm" style="display:none">
+      <div class="auth-field"><label>Username</label><input type="text" id="liUser" maxlength="16"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="liPass" maxlength="24"></div>
+      <button type="button" class="auth-submit" onclick="doLogin()">Enter SummerOS ✿</button>
+      <div class="auth-err" id="loginErr"></div>
+    </div>
+    <div class="auth-note">Everything is stored privately on this device only.</div>
+  </div>
+</div>
+
+<!-- JUNGLE INTRO CUTSCENE -->
+<div id="introCutscene">
+  <div class="fern" id="fernL">🌿</div>
+  <div class="fern" id="fernR">🌿</div>
+  <canvas id="introRexCanvas" width="220" height="160" onclick="advanceIntro()"></canvas>
+  <div class="intro-box">
+    <div class="pixel-title" style="justify-content:center">✨ Sunlit Jungle Discovery ✨</div>
+    <p id="introText" style="margin:6px 0 10px;font-weight:700;font-size:13.5px">Something warm and golden is rustling behind the ferns... Tap to part the leaves!</p>
+    <button class="hot" id="introBtn" onclick="advanceIntro()">Part the ferns 🌿</button>
+  </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop" class="theme-hibiscus">
+  <svg id="bg-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <circle cx="1180" cy="130" r="180" fill="#fffbe0" opacity=".45"/>
+    <g transform="translate(1320,740) scale(1.2)" opacity=".8">
+      <ellipse cx="0" cy="-34" rx="24" ry="34" fill="#ff5fa8"/><ellipse cx="0" cy="-34" rx="24" ry="34" fill="#ff5fa8" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-34" rx="24" ry="34" fill="#ff5fa8" transform="rotate(144)"/><ellipse cx="0" cy="-34" rx="24" ry="34" fill="#ff5fa8" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-34" rx="24" ry="34" fill="#ff5fa8" transform="rotate(288)"/><circle cx="0" cy="0" r="12" fill="#ffe86b"/>
+    </g>
+  </svg>
+  <div id="petals"></div>
+  <div id="scanlines"></div>
+  <div id="hiddenTrinket" onclick="claimHiddenTrinket()" title="A sparkling secret!">✨</div>
+  <div id="iconsLayer"></div>
+  <div id="stickersLayer"></div>
+
+  <!-- FLOATING REX WIDGET -->
+  <div id="rexWidget" onclick="if(!arrangeMode)openWindow('rex')">
+    <canvas id="rexWidgetCanvas" width="136" height="102"></canvas>
+    <div class="r-name">REX · <span id="rexWidgetStage">Newborn</span></div>
+    <div class="r-mood" id="rexWidgetMood">💤 sleepy &amp; cozy</div>
+    <div class="r-btns">
+      <button class="mini hot" onclick="event.stopPropagation();petRex()">Pet ♥</button>
+      <button class="mini primary" onclick="event.stopPropagation();openWindow('games')">Play 🎮</button>
+    </div>
+  </div>
+
+  <div id="windows"></div>
+
+  <div id="startMenu">
+    <div class="start-head"><span id="startHi">✿ SummerOS v5</span><span id="startLevelTag" style="font-size:10px">Lv 1</span></div>
+    <div class="start-grid" id="startGrid"></div>
+    <div style="border-top:1.5px dashed #ffb3da;padding-top:7px;display:flex;gap:4px;flex-wrap:wrap">
+      <button class="mini primary" onclick="OS.toggleTheme()">🎨 Theme</button>
+      <button class="mini" onclick="OS.resetLayout()">↺ Layout</button>
+      <button class="mini" onclick="OS.exportData()">💾 Export</button>
+      <button class="mini hot" onclick="OS.logout()">🚪 Log out</button>
+    </div>
+  </div>
+
+  <div id="taskbar">
+    <button id="startBtn" onclick="OS.toggleStart()">✿ Start</button>
+    <button id="arrangeBtn" onclick="toggleArrangeMode()">🔒 Lock</button>
+    <div id="taskbar-tabs"></div>
+    <div id="tray">
+      <span class="tray-pill hide-sm" id="trayStreak">🔥 0</span>
+      <span class="tray-pill hide-sm" id="trayShells">🐚 0</span>
+      <span class="tray-pill" id="trayLevel">Lv 1</span>
+      <span id="clockBox">00:00</span>
+    </div>
+  </div>
+  <div id="toasts"></div>
+</div>
+
+<script>
+const ACCOUNTS_KEY='summeros_accounts_v5_rex';
+const CURRENT_KEY='summeros_current_v5_rex';
+const AVATARS=['🌺','🐯','🌴','🐚','🌸','✨','🦋','☀️','🍉','🩷'];
+const LVL_XP=300;
+
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function uid(p){return (p||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5);}
+function val(id){const e=document.getElementById(id);return e?String(e.value||'').trim():'';}
+function daysUntil(iso){return Math.ceil((new Date(iso+'T00:00:00')-new Date())/86400000);}
+
+let accounts={};
+try{accounts=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');}catch(e){accounts={};}
+let currentUser=localStorage.getItem(CURRENT_KEY)||null;
+let state=null, pickedAvatar='🌺', arrangeMode=false, comboCount=0, lastHabitTime=0;
+let animTick=0;
+
+/* ---------- DEFAULT DATA ---------- */
+function defaultHabits(){
+  return [
+    {id:'water',emoji:'💧',label:'Water + pinch salt + wake up',sub:'Rex splashes & stretches',xp:10,rexAct:'wake'},
+    {id:'workout',emoji:'💪',label:'Workout / AM Pump',sub:'Rex goes into hunt mode!',xp:20,rexAct:'hunt'},
+    {id:'shower',emoji:'🚿',label:'Shower + Skincare + SPF',sub:'Rex swims in the river · unlocks clothes',xp:15,rexAct:'swim'},
+    {id:'fuel',emoji:'🥗',label:'Meals / Protein / Hydration',sub:'Feeds Rex a snack bowl too!',xp:15,rexAct:'eat'},
+    {id:'study',emoji:'📚',label:'Study / GCSE Block',sub:'Rex reads with tiny glasses',xp:15,rexAct:'study'},
+    {id:'hair',emoji:'🌀',label:'Hair care & satin protection',sub:'100% dry before 20:30 bed',xp:15,rexAct:'idle'},
+    {id:'nails',emoji:'💅',label:'Nail Canon (oil 2×, cream, gloves)',sub:'Target: 6–8mm strong natural',xp:10,rexAct:'idle'},
+    {id:'flex',emoji:'🧘‍♀️',label:'Flexibility / Split mobility',sub:'Warm up 5m, square hips',xp:15,rexAct:'hunt'},
+    {id:'bed',emoji:'🌙',label:'Bed by 20:30',sub:'Rex curls up under pixel stars',xp:15,rexAct:'sleep'}
+  ];
+}
+
+const SHOP_ITEMS=[
+  {id:'rug_pink',type:'den',emo:'🧶',name:'Hibiscus Rug',price:20},
+  {id:'cushion',type:'den',emo:'🛋️',name:'Cloud Cushion',price:18},
+  {id:'plant_fern',type:'den',emo:'🪴',name:'Jungle Fern',price:15},
+  {id:'lantern',type:'den',emo:'🏮',name:'Glow Lantern',price:25},
+  {id:'hammock',type:'den',emo:'🛏️',name:'Bamboo Bed',price:35},
+  {id:'ducky',type:'den',emo:'🦆',name:'River Ducky',price:22},
+  {id:'stk_hib',type:'sticker',emo:'🌺',name:'Hibiscus Sticker',price:10},
+  {id:'stk_star',type:'sticker',emo:'⭐',name:'Sparkle Star',price:10},
+  {id:'stk_dolph',type:'sticker',emo:'🐬',name:'Lagoon Dolphin',price:15},
+  {id:'stk_bow',type:'sticker',emo:'🎀',name:'Y2K Bow',price:12},
+  {id:'out_floral',type:'outfit',emo:'👗',name:'Flower Denim Mini',price:40},
+  {id:'out_rhine',type:'outfit',emo:'✨',name:'Rhinestone Flares',price:45},
+  {id:'out_ruffle',type:'outfit',emo:'🩷',name:'Pink Ruffle Skirt',price:35},
+  {id:'out_yellow',type:'outfit',emo:'💛',name:'Butter Lace Cami',price:30},
+  {id:'freeze',type:'util',emo:'❄️',name:'Streak Freeze',price:50}
+];
+
+const TERRITORIES=[
+  {id:'den',name:'Sunlit Jungle Den',lvl:1,bg:['#d8f8e1','#74c69d','#52b788'],desc:'Home base with rugs, cushions & trinkets.'},
+  {id:'river',name:'Turquoise River',lvl:3,bg:['#caf0f8','#48cae4','#0096c7'],desc:'Splash with Rex & hunt pixel fish.'},
+  {id:'treehouse',name:'Canopy Treehouse',lvl:6,bg:['#ffe5d9','#d4a373','#6b705c'],desc:'Breezy lookout perch with lanterns.'}
+];
+
+const FRIENDS=[
+  {id:'rex',name:'Rex',species:'Golden Tiger Cub',emo:'🐯',lvl:1},
+  {id:'panda',name:'Miso',species:'Red Panda',emo:'🐼',lvl:2},
+  {id:'sloth',name:'Sunny',species:'Sloth',emo:'🦥',lvl:4},
+  {id:'monkey',name:'Coco',species:'Monkey',emo:'🐒',lvl:6},
+  {id:'jaguar',name:'Sol',species:'Jaguar',emo:'🐆',lvl:8}
+];
+
+function freshProfile(o){
+  return {
+    username:o.username,name:o.name,avatar:o.avatar||'🌺',birthday:o.birthday||'2008-08-19',
+    xp:0,streak:0,lastStreakDate:null,shells:40,tokens:1,theme:'hibiscus',
+    introDone:false,hiddenClaimDate:'',
+    habits:defaultHabits(),habitLogs:{},
+    rex:{mood:85,energy:85,hunger:80,clean:85,bond:1,bondXp:0,action:'idle',x:190,y:175,denItems:[{id:'d1',emo:'🧶',x:160,y:210},{id:'d2',emo:'🪴',x:65,y:175},{id:'d3',emo:'🏮',x:390,y:120}],territory:'den'},
+    avatarCfg:{hairStyle:'curls',outfit:'default',x:310,y:185,ownedOutfits:['default']},
+    ownedItems:['rug_pink','plant_fern','lantern'],
+    stickers:[],iconPos:{},winPos:{},openWins:['dashboard','rex'],
+    nailLogs:[],flexLogs:[],hairLogs:[],bodyLogs:[]
+  };
+}
+
+/* ---------- AUTH & INTRO ---------- */
+function buildAvatarPicker(){
+  const box=document.getElementById('avatarPick');if(!box)return;
+  box.innerHTML=AVATARS.map(a=>`<button type="button" class="${a===pickedAvatar?'on':''}" onclick="pickedAvatar='${a}';buildAvatarPicker()">${a}</button>`).join('');
+}
+function switchAuthTab(t){
+  const s=t==='signup';
+  document.getElementById('tabSignup').classList.toggle('on',s);
+  document.getElementById('tabLogin').classList.toggle('on',!s);
+  document.getElementById('signupForm').style.display=s?'block':'none';
+  document.getElementById('loginForm').style.display=s?'none':'block';
+}
+function doSignup(){
+  const err=document.getElementById('signupErr');
+  const name=val('suName'),user=val('suUser').toLowerCase().replace(/[^a-z0-9_]/g,''),pass=val('suPass');
+  if(!name||user.length<3||pass.length<4){err.textContent='Fill in name, username (3+) & password (4+)';return;}
+  if(accounts[user]){err.textContent='Username taken';return;}
+  accounts[user]={pass,profile:freshProfile({username:user,name,avatar:pickedAvatar,birthday:val('suBirth')})};
+  localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
+  currentUser=user;localStorage.setItem(CURRENT_KEY,user);
+  enterApp(true);
+}
+function doLogin(){
+  const err=document.getElementById('loginErr');
+  const user=val('liUser').toLowerCase(),pass=val('liPass');
+  if(!accounts[user]||accounts[user].pass!==pass){err.textContent='Wrong username or password';return;}
+  currentUser=user;localStorage.setItem(CURRENT_KEY,user);
+  enterApp(false);
+}
+
+let introStep=0;
+function startIntro(){
+  const el=document.getElementById('introCutscene');
+  el.classList.add('open');
+  el.innerHTML+=Array.from({length:12}).map((_,i)=>`<div class="firefly" style="left:${10+Math.random()*80}%;top:${15+Math.random()*65}%;animation-delay:${i*0.3}s"></div>`).join('');
+  drawRexSprite(document.getElementById('introRexCanvas').getContext('2d'),110,85,2.2,'sleep',0,1);
+}
+function advanceIntro(){
+  introStep++;
+  const el=document.getElementById('introCutscene');
+  const txt=document.getElementById('introText');
+  const btn=document.getElementById('introBtn');
+  if(introStep===1){
+    el.classList.add('parted');
+    txt.textContent='A tiny newborn golden tiger cub is curled up asleep in the warm grass... Tap gently to wake him up!';
+    btn.textContent='Wake Rex gently ☀️';
+  }else if(introStep===2){
+    drawRexSprite(document.getElementById('introRexCanvas').getContext('2d'),110,85,2.2,'wake',0,1);
+    txt.textContent='Rex blinks up at you with big bright eyes and lets out a tiny squeak! He chose you as his person.';
+    btn.textContent='Bring Rex to SummerOS 🌺';
+  }else{
+    el.classList.remove('open');
+    state.introDone=true;saveAll();
+    openWindow('rex');toast('Welcome home, Rex! 🐯🌺');
+  }
+}
+
+/* ---------- PIXEL ART RENDERERS (REX & AVATAR) ---------- */
+function rexStageInfo(){
+  const lvl=Math.floor((state?.xp||0)/LVL_XP)+1;
+  if(lvl>=10)return {n:5,name:'Sovereign Tiger',scale:1.55};
+  if(lvl>=7)return {n:4,name:'Golden Prowler',scale:1.38};
+  if(lvl>=5)return {n:3,name:'Jungle Explorer',scale:1.22};
+  if(lvl>=3)return {n:2,name:'Bouncy Cub',scale:1.08};
+  return {n:1,name:'Newborn Cub',scale:0.95};
+}
+
+function drawRexSprite(ctx,cx,cy,scale,action,tick,stageN){
+  ctx.save();
+  ctx.translate(cx,cy);
+  const bob=(action==='sleep')?Math.sin(tick*0.08)*1.5:Math.sin(tick*0.18)*3;
+  const p=Math.max(2,Math.round(3*scale));
+  ctx.translate(0,bob);
+  const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x*p,y*p,w*p,h*p);};
+
+  // Water ripples if swimming
+  if(action==='swim'){
+    ctx.fillStyle='rgba(63,224,255,0.45)';
+    ctx.beginPath();ctx.ellipse(0,6*p,12*p,4*p,0,0,Math.PI*2);ctx.fill();
+  }
+  // Tail
+  const tailSwing=Math.round(Math.sin(tick*0.2)*1.5);
+  px(6,1,4,2,'#e89c3d');px(9,0+tailSwing,2,2,'#fff3d6');px(7,1,1,2,'#8c4a1c');
+  // Body (golden amber + cream belly + cinnamon stripes)
+  px(-6,-1,12,7,'#f2aa4c');
+  px(-4,3,8,3,'#fff3d6');
+  px(-3,-1,1,3,'#9e521e');px(0,-1,1,3,'#9e521e');px(3,-1,1,3,'#9e521e');
+  // Paws
+  if(action!=='swim'){
+    px(-5,5,3,2,'#fff3d6');px(2,5,3,2,'#fff3d6');
+  }
+  // Head
+  px(-7,-9,14,9,'#f4b558');
+  // Ears
+  px(-8,-11,3,3,'#f4b558');px(-7,-10,1,1,'#ff9fd1');
+  px(5,-11,3,3,'#f4b558');px(6,-10,1,1,'#ff9fd1');
+  // Muzzle & cheek tufts
+  px(-3,-4,6,3,'#fff3d6');
+  px(-1,-4,2,1,'#ff85a2');
+  // Forehead stripes
+  px(-2,-9,1,3,'#9e521e');px(1,-9,1,3,'#9e521e');px(-5,-7,2,1,'#9e521e');px(3,-7,2,1,'#9e521e');
+  // Eyes
+  const blink=(tick%90>84)||action==='sleep';
+  if(blink){
+    px(-4,-6,2,1,'#3d1e0d');px(2,-6,2,1,'#3d1e0d');
+  }else{
+    px(-4,-7,2,2,'#1e6091');px(2,-7,2,2,'#1e6091');
+    px(-4,-7,1,1,'#ffffff');px(2,-7,1,1,'#ffffff');
+  }
+  // Action props
+  if(action==='study'){
+    ctx.strokeStyle='#4a2644';ctx.lineWidth=2;
+    ctx.strokeRect(-5*p,-7.5*p,3.5*p,2.8*p);ctx.strokeRect(1.5*p,-7.5*p,3.5*p,2.8*p);
+    px(-10,4,6,4,'#ff5fa8');px(-9,5,4,2,'#fff');
+  }else if(action==='eat'){
+    px(-11,5,5,2,'#ff866c');px(-10,4,3,1,'#ffd166');
+  }else if(action==='sleep'){
+    ctx.fillStyle='#fff';ctx.font='bold 12px Silkscreen';ctx.fillText('zZ',8*p,-8*p+Math.sin(tick*0.1)*4);
+  }else if(action==='hunt'){
+    ctx.fillStyle='#ffe86b';ctx.fillRect((10+Math.sin(tick*0.3)*4)*p,(-10+Math.cos(tick*0.3)*3)*p,2*p,2*p);
+  }
+  ctx.restore();
+}
+
+function drawAvatarSprite(ctx,cx,cy,cfg){
+  ctx.save();ctx.translate(cx,cy);const p=3;
+  const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x*p,y*p,w*p,h*p);};
+  // Curly dark brown hair back
+  px(-6,-14,12,11,'#3b2314');
+  if(cfg.hairStyle==='bun'){px(-3,-17,6,4,'#3b2314');}
+  if(cfg.hairStyle==='pigtails'){px(-8,-10,3,6,'#3b2314');px(5,-10,3,6,'#3b2314');}
+  // Skin (warm tan/brown)
+  px(-4,-11,8,7,'#c68642');
+  // Eyes & smile
+  px(-3,-8,2,2,'#2a160c');px(1,-8,2,2,'#2a160c');
+  px(-1,-6,2,1,'#e07a5f');
+  // Hair curls front
+  px(-5,-12,10,3,'#3b2314');px(-5,-9,2,3,'#3b2314');px(3,-9,2,3,'#3b2314');
+  // Outfit colors inspired by user's Y2K photos
+  let top='#fffdf6',bot='#5b7fa6',shoe='#3d1e0d';
+  if(cfg.outfit==='out_floral'){top='#ffb8dc';bot='#89b0d9';}
+  else if(cfg.outfit==='out_rhine'){top='#fff';bot='#466385';}
+  else if(cfg.outfit==='out_ruffle'){top='#fff';bot='#ff5fa8';}
+  else if(cfg.outfit==='out_yellow'){top='#ffe86b';bot='#5b7fa6';}
+  // Torso
+  px(-4,-4,8,6,top);
+  // Arms
+  px(-6,-4,2,5,'#c68642');px(4,-4,2,5,'#c68642');
+  // Skirt/Jeans
+  px(-4,2,8,6,bot);
+  // Shoes
+  px(-4,8,3,2,shoe);px(1,8,3,2,shoe);
+  ctx.restore();
+}
+
+/* ---------- CORE HELPERS ---------- */
+function saveAll(){
+  if(!currentUser||!state)return;
+  accounts[currentUser].profile=state;
+  try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));}catch(e){}
+}
+function toast(msg){
+  const box=document.getElementById('toasts');if(!box)return;
+  const el=document.createElement('div');el.className='toast';el.textContent=msg;box.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
+}
+function addXP(n,reason){
+  const prev=Math.floor(state.xp/LVL_XP)+1;
+  state.xp+=n;
+  state.shells+=Math.max(1,Math.floor(n/5));
+  const nl=Math.floor(state.xp/LVL_XP)+1;
+  saveAll();updateHUD();
+  if(n>0)toast(`+${n} XP · ${reason||'✿'}`);
+  if(nl>prev)toast(`🎉 LEVEL UP! Lv ${nl} — Check new unlocks!`);
+}
+function petRex(){
+  state.rex.mood=clamp(state.rex.mood+8,0,100);
+  state.rex.bondXp+=10;
+  if(state.rex.bondXp>=50){state.rex.bondXp=0;state.rex.bond++;toast(`💖 Bond Lv ${state.rex.bond} with Rex!`);}
+  else toast('Rex purrs happily! ♥ +5 shells');
+  state.shells+=5;saveAll();updateHUD();
+  if(openWindows['rex'])renderWindow('rex');
+}
+function claimHiddenTrinket(){
+  const d=todayISO();
+  if(state.hiddenClaimDate===d){toast('Already found today’s trinket ✿');return;}
+  state.hiddenClaimDate=d;state.shells+=15;saveAll();updateHUD();
+  document.getElementById('hiddenTrinket').style.display='none';
+  toast('✨ Found secret trinket! +15 Shells');
+}
+
+function toggleHabit(id){
+  const d=todayISO();if(!state.habitLogs[d])state.habitLogs[d]={};
+  const h=state.habits.find(x=>x.id===id);if(!h)return;
+  if(state.habitLogs[d][id]){delete state.habitLogs[d][id];saveAll();updateHUD();renderWindow('habits');return;}
+  state.habitLogs[d][id]=true;
+  // Combo check
+  const now=Date.now();
+  if(now-lastHabitTime<15000)comboCount++;else comboCount=1;
+  lastHabitTime=now;
+  let bonus=comboCount>=3?Math.round(h.xp*0.2):0;
+  if(comboCount>=3)toast(`🔥 FEVER COMBO x${comboCount}! +${bonus} bonus XP`);
+  // Rex sync
+  state.rex.action=h.rexAct||'idle';
+  state.rex.mood=clamp(state.rex.mood+6,0,100);
+  if(id==='fuel')state.rex.hunger=clamp(state.rex.hunger+20,0,100);
+  if(id==='shower'){
+    state.rex.clean=100;
+    const locked=SHOP_ITEMS.filter(x=>x.type==='outfit'&&!state.avatarCfg.ownedOutfits.includes(x.id));
+    if(locked.length&&Math.random()<0.4){
+      state.avatarCfg.ownedOutfits.push(locked[0].id);
+      toast(`👗 Shower bonus! Unlocked ${locked[0].name}!`);
+    }
+  }
+  state.lastStreakDate=d;if(!state.streak)state.streak=1;
+  addXP(h.xp+bonus,h.label);
+  if(openWindows['habits'])renderWindow('habits');
+  if(openWindows['dashboard'])renderWindow('dashboard');
+  if(openWindows['rex'])renderWindow('rex');
+}
+
+/* ---------- WINDOWS ---------- */
+const WIN_DEFS={
+  dashboard:{title:'Dashboard',icon:'🏠',w:420},
+  rex:{title:"Rex's Den & World",icon:'🐯',w:520},
+  games:{title:'Play with Rex',icon:'🎮',w:470},
+  shop:{title:'Shell Shop & Gacha',icon:'🛍️',w:450},
+  habits:{title:'Habits (Synced!)',icon:'✅',w:410},
+  avatar:{title:'My Pixel Avatar',icon:'👗',w:420},
+  canon:{title:'2026→2029 Canon',icon:'🗺️',w:460},
+  nails:{title:'Nail Canon',icon:'💅',w:400},
+  flex:{title:'Flexibility Canon',icon:'🧘‍♀️',w:400},
+  hair:{title:'Hair Retention',icon:'🌀',w:420},
+  body:{title:'Body Blueprint',icon:'🍑',w:430}
+};
+const ICON_ORDER=Object.keys(WIN_DEFS);
+let zTop=20;const openWindows={};
+
+function buildIconsAndStart(){
+  const layer=document.getElementById('iconsLayer');
+  const startG=document.getElementById('startGrid');
+  layer.innerHTML=ICON_ORDER.map((id,i)=>{
+    const d=WIN_DEFS[id];
+    const saved=state.iconPos[id]||{x:10+(i%2)*84,y:12+Math.floor(i/2)*72};
+    return `<div class="desk-icon ${i%2?'alt':''}" data-id="${id}" style="left:${saved.x}px;top:${saved.y}px"><div class="bubble">${d.icon}</div><div class="lbl">${d.title}</div></div>`;
+  }).join('');
+  layer.querySelectorAll('.desk-icon').forEach(el=>{
+    let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+    el.onpointerdown=e=>{
+      down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove=e=>{
+      if(!down||!arrangeMode)return;
+      if(Math.abs(e.clientX-sx)>4||Math.abs(e.clientY-sy)>4)moved=true;
+      el.style.left=(ox+e.clientX-sx)+'px';el.style.top=(oy+e.clientY-sy)+'px';
+    };
+    el.onpointerup=()=>{
+      if(!down)return;down=false;
+      if(arrangeMode&&moved){state.iconPos[el.dataset.id]={x:el.offsetLeft,y:el.offsetTop};saveAll();}
+      else if(!arrangeMode)openWindow(el.dataset.id);
+    };
+  });
+  startG.innerHTML=ICON_ORDER.map(id=>`<div class="start-item" onclick="openWindow('${id}')"><span>${WIN_DEFS[id].icon}</span><span>${WIN_DEFS[id].title}</span></div>`).join('');
+  renderStickers();
+}
+
+function renderStickers(){
+  const box=document.getElementById('stickersLayer');
+  box.innerHTML=(state.stickers||[]).map((s,i)=>`<div class="desk-sticker" data-idx="${i}" style="left:${s.x}px;top:${s.y}px">${s.emo}</div>`).join('');
+  box.querySelectorAll('.desk-sticker').forEach(el=>{
+    let sx=0,sy=0,ox=0,oy=0,down=false;
+    el.onpointerdown=e=>{if(!arrangeMode)return;down=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.setPointerCapture(e.pointerId);};
+    el.onpointermove=e=>{if(!down)return;el.style.left=(ox+e.clientX-sx)+'px';el.style.top=(oy+e.clientY-sy)+'px';};
+    el.onpointerup=()=>{if(!down)return;down=false;state.stickers[el.dataset.idx].x=el.offsetLeft;state.stickers[el.dataset.idx].y=el.offsetTop;saveAll();};
+  });
+}
+
+function toggleArrangeMode(){
+  arrangeMode=!arrangeMode;
+  document.body.classList.toggle('arrange-mode',arrangeMode);
+  const b=document.getElementById('arrangeBtn');
+  b.classList.toggle('on',arrangeMode);
+  b.textContent=arrangeMode?'🔓 Arrange':'🔒 Lock';
+  toast(arrangeMode?'Arrange Mode ON — drag icons & stickers!':'Layout locked ✿');
+}
+
+function openWindow(id){
+  document.getElementById('startMenu').classList.remove('open');
+  if(openWindows[id]){const el=openWindows[id];el.classList.remove('hidden');el.style.zIndex=++zTop;renderWindow(id);updateTaskbar();return;}
+  const def=WIN_DEFS[id];const w=Math.min(def.w,window.innerWidth-12);
+  const pos=state.winPos[id]||{x:clamp(190+(Object.keys(openWindows).length%4)*26,8,window.innerWidth-w-8),y:clamp(24+(Object.keys(openWindows).length%4)*24,8,window.innerHeight-200)};
+  const el=document.createElement('div');
+  el.className='os-window';el.style.width=w+'px';el.style.left=pos.x+'px';el.style.top=pos.y+'px';el.style.zIndex=++zTop;
+  el.innerHTML=`<div class="win-titlebar"><span>${def.icon} ${def.title}</span><div class="win-controls"><button class="win-btn" onclick="openWindows['${id}'].classList.add('hidden');updateTaskbar()">_</button><button class="win-btn" onclick="openWindows['${id}'].classList.toggle('maximized')">□</button><button class="win-btn close" onclick="closeWindow('${id}')">×</button></div></div><div class="win-body" id="body-${id}"></div>`;
+  document.getElementById('windows').appendChild(el);
+  openWindows[id]=el;
+  const bar=el.querySelector('.win-titlebar');let sx=0,sy=0,ox=0,oy=0,drag=false;
+  bar.onpointerdown=e=>{if(e.target.closest('button'))return;drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.style.zIndex=++zTop;bar.setPointerCapture(e.pointerId);};
+  bar.onpointermove=e=>{if(!drag)return;el.style.left=(ox+e.clientX-sx)+'px';el.style.top=clamp(oy+e.clientY-sy,0,window.innerHeight-50)+'px';};
+  bar.onpointerup=()=>{if(!drag)return;drag=false;state.winPos[id]={x:el.offsetLeft,y:el.offsetTop};saveAll();};
+  renderWindow(id);updateTaskbar();
+}
+function closeWindow(id){if(!openWindows[id])return;openWindows[id].remove();delete openWindows[id];updateTaskbar();}
+function updateTaskbar(){
+  document.getElementById('taskbar-tabs').innerHTML=Object.keys(openWindows).map(id=>`<div class="task-tab ${openWindows[id].classList.contains('hidden')?'':'active'}" onclick="openWindows['${id}'].classList.toggle('hidden');openWindows['${id}'].style.zIndex=++zTop;updateTaskbar()">${WIN_DEFS[id].icon} ${WIN_DEFS[id].title}</div>`).join('');
+}
+
+function renderWindow(id){
+  const body=document.getElementById('body-'+id);if(!body)return;
+  if(id==='dashboard')body.innerHTML=htmlDashboard();
+  else if(id==='rex'){body.innerHTML=htmlRexDen();setupDenCanvas();}
+  else if(id==='games')body.innerHTML=htmlGames();
+  else if(id==='shop')body.innerHTML=htmlShop();
+  else if(id==='habits')body.innerHTML=htmlHabits();
+  else if(id==='avatar'){body.innerHTML=htmlAvatar();drawAvatarPreview();}
+  else if(id==='canon')body.innerHTML=htmlCanon();
+  else if(id==='nails')body.innerHTML=htmlNails();
+  else if(id==='flex')body.innerHTML=htmlFlex();
+  else if(id==='hair')body.innerHTML=htmlHair();
+  else if(id==='body')body.innerHTML=htmlBody();
+}
+
+/* ---------- WINDOW CONTENTS ---------- */
+function htmlDashboard(){
+  const lvl=Math.floor(state.xp/LVL_XP)+1,inLvl=state.xp%LVL_XP;
+  const done=Object.keys(state.habitLogs[todayISO()]||{}).length;
+  return `<div class="card"><div class="row"><b>Hi ${esc(state.name)}! ✿</b><span class="pill yellow">Lv ${lvl} · ${state.shells} 🐚</span></div>
+    <div class="progress-mini" style="margin:6px 0"><i style="width:${Math.round(inLvl/LVL_XP*100)}%"></i></div>
+    <div class="sub" style="margin:0">${inLvl}/${LVL_XP} XP to next level · 🔥 ${state.streak} day streak</div></div>
+    <div class="card cyan"><b>Today’s Synced Habits: ${done}/${state.habits.length}</b><div style="margin-top:5px"><button class="mini primary" onclick="openWindow('habits')">Open Habits →</button> <button class="mini hot" onclick="openWindow('rex')">Visit Rex 🐯</button></div></div>
+    <div class="card yellow"><b>⏳ Master Countdowns</b><div style="font-size:12px;margin-top:3px">Start: 29 Dec 2026 (${daysUntil('2026-12-29')} days)<br>Final Boss (19 Aug 2029): <b>${daysUntil('2029-08-19')} days</b></div></div>`;
+}
+
+function htmlRexDen(){
+  const lvl=Math.floor(state.xp/LVL_XP)+1,st=rexStageInfo();
+  const terrBtns=TERRITORIES.map(t=>`<button class="mini ${state.rex.territory===t.id?'hot':''}" ${lvl<t.lvl?'disabled':''} onclick="state.rex.territory='${t.id}';saveAll();renderWindow('rex')">${t.name}${lvl<t.lvl?' (Lv'+t.lvl+')':''}</button>`).join('');
+  const friendList=FRIENDS.map(f=>`<span class="pill ${lvl>=f.lvl?'green':''}">${f.emo} ${f.name} ${lvl>=f.lvl?'✓':'(Lv'+f.lvl+')'}</span>`).join('');
+  return `<div class="row wrap" style="margin-bottom:6px">${terrBtns}</div>
+    <div class="den-stage"><canvas id="denCanvas" width="480" height="280"></canvas></div>
+    <div class="sub" style="margin:0 0 6px">Drag <b>your avatar</b> or <b>den trinkets</b> around! Current stage: <b>${st.name}</b> · Bond Lv ${state.rex.bond}</div>
+    <div class="grid2" style="margin-bottom:6px">
+      <div class="card" style="margin:0;padding:6px">Mood: ${state.rex.mood}% <div class="progress-mini"><i style="width:${state.rex.mood}%"></i></div></div>
+      <div class="card cyan" style="margin:0;padding:6px">Hunger: ${state.rex.hunger}% <div class="progress-mini"><i style="width:${state.rex.hunger}%"></i></div></div>
+    </div>
+    <div class="row wrap" style="margin-bottom:6px">
+      <button class="mini hot" onclick="petRex()">Pet Rex ♥</button>
+      <button class="mini primary" onclick="state.rex.action='eat';state.rex.hunger=Math.min(100,state.rex.hunger+15);toast('Yum! Rex ate a snack 🍗');saveAll()">Feed Snack</button>
+      <button class="mini" onclick="openWindow('games')">Mini-Games 🎮</button>
+      <button class="mini" onclick="openWindow('shop')">Decorate 🛍️</button>
+    </div>
+    <div class="pixel-title">Animal Friends</div><div class="row wrap" style="gap:4px">${friendList}</div>`;
+}
+
+let denDrag=null;
+function setupDenCanvas(){
+  const c=document.getElementById('denCanvas');if(!c)return;
+  c.onpointerdown=e=>{
+    const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*(c.width/r.width),py=(e.clientY-r.top)*(c.height/r.height);
+    if(Math.hypot(px-state.avatarCfg.x,py-state.avatarCfg.y)<36){denDrag={type:'avatar'};return;}
+    for(const it of state.rex.denItems){if(Math.hypot(px-it.x,py-it.y)<24){denDrag={type:'item',ref:it};return;}}
+  };
+  c.onpointermove=e=>{
+    if(!denDrag)return;const r=c.getBoundingClientRect(),px=clamp((e.clientX-r.left)*(c.width/r.width),24,c.width-24),py=clamp((e.clientY-r.top)*(c.height/r.height),40,c.height-20);
+    if(denDrag.type==='avatar'){state.avatarCfg.x=px;state.avatarCfg.y=py;}
+    else{denDrag.ref.x=px;denDrag.ref.y=py;}
+  };
+  c.onpointerup=()=>{if(denDrag){denDrag=null;saveAll();}};
+}
+
+/* ---------- MINI-GAMES ---------- */
+let gameTab='pounce', gameScore=0, gameInt=null, bugX=120, bugY=100;
+function htmlGames(){
+  const tabs=`<div class="tab-row">
+    <button class="${gameTab==='pounce'?'on':''}" onclick="setGameTab('pounce')">🦋 Jungle Pounce</button>
+    <button class="${gameTab==='fish'?'on':''}" onclick="setGameTab('fish')">🐟 River Fish Hunt</button>
+    <button class="${gameTab==='hide'?'on':''}" onclick="setGameTab('hide')">🌿 Fern Hide & Seek</button>
+    <button class="${gameTab==='firefly'?'on':''}" onclick="setGameTab('firefly')">✨ Firefly Chase</button>
+  </div>`;
+  if(gameTab==='hide'){
+    return tabs+`<div class="card cyan" style="text-align:center"><div class="pixel-title" style="justify-content:center">Spot Rex peeking behind a fern!</div>
+      <div class="row" style="justify-content:center;gap:14px;margin:16px 0">
+        <button class="fern-btn" onclick="guessFern(0)">🌿</button>
+        <button class="fern-btn" onclick="guessFern(1)">🌿</button>
+        <button class="fern-btn" onclick="guessFern(2)">🌿</button>
+      </div><div id="hideMsg" class="sub">Pick a bush!</div></div>`;
+  }
+  return tabs+`<canvas id="minigameCanvas" width="440" height="260" onclick="hitMiniGame(event)"></canvas>
+    <div class="row" style="margin-top:6px"><span class="pill yellow">Score: <b id="gmScore">${gameScore}</b></span><button class="mini hot" onclick="startMiniGame()">▶ Start / Reset</button></div>`;
+}
+function setGameTab(t){gameTab=t;if(gameInt)clearInterval(gameInt);renderWindow('games');if(t!=='hide')startMiniGame();}
+function guessFern(i){
+  const ans=Math.floor(Math.random()*3);
+  const m=document.getElementById('hideMsg');
+  if(i===ans){m.textContent='🎉 You found Rex! +10 Shells & +15 XP!';state.shells+=10;addXP(15,'Fern Hide & Seek');}
+  else m.textContent=`Oops, Rex was behind bush #${ans+1}! Try again ✿`;
+}
+function startMiniGame(){
+  if(gameInt)clearInterval(gameInt);gameScore=0;
+  const c=document.getElementById('minigameCanvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  gameInt=setInterval(()=>{
+    if(!document.getElementById('minigameCanvas')){clearInterval(gameInt);return;}
+    ctx.clearRect(0,0,c.width,c.height);
+    if(gameTab==='fish'){ctx.fillStyle='#48cae4';ctx.fillRect(0,0,c.width,c.height);}
+    else if(gameTab==='firefly'){ctx.fillStyle='#1b4332';ctx.fillRect(0,0,c.width,c.height);}
+    else{ctx.fillStyle='#b7e4c7';ctx.fillRect(0,0,c.width,c.height);}
+    bugX=clamp(bugX+(Math.random()-0.5)*70,35,c.width-35);
+    bugY=clamp(bugY+(Math.random()-0.5)*50,35,c.height-35);
+    ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(gameTab==='fish'?'🐟':gameTab==='firefly'?'✨':'🦋',bugX,bugY);
+    drawRexSprite(ctx,bugX,c.height-38,0.85,'hunt',animTick,1);
+  },550);
+}
+function hitMiniGame(e){
+  const c=document.getElementById('minigameCanvas');if(!c)return;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*(c.width/r.width),y=(e.clientY-r.top)*(c.height/r.height);
+  if(Math.hypot(x-bugX,y-bugY)<44){
+    gameScore++;const el=document.getElementById('gmScore');if(el)el.textContent=gameScore;
+    bugX=40+Math.random()*(c.width-80);bugY=40+Math.random()*(c.height-90);
+    if(gameScore%3===0){state.shells+=6;addXP(10,'Rex mini-game!');}
+  }
+}
+
+/* ---------- SHELL SHOP & GACHA ---------- */
+function htmlShop(){
+  const cards=SHOP_ITEMS.map(it=>`<div class="shop-card"><div class="s-emo">${it.emo}</div><div class="s-name">${it.name}</div><div class="s-price">${it.price} 🐚</div><button class="mini hot" onclick="buyItem('${it.id}')">Buy</button></div>`).join('');
+  return `<div class="row" style="margin-bottom:6px"><span class="pill yellow">Your Shells: ${state.shells} 🐚</span><button class="mini primary" onclick="spinGacha()">🎰 Gachapon (20 🐚)</button></div><div class="shop-grid">${cards}</div>`;
+}
+function buyItem(id){
+  const it=SHOP_ITEMS.find(x=>x.id===id);if(!it)return;
+  if(state.shells<it.price){toast('Need more shells! Play with Rex or tick habits 🐚');return;}
+  state.shells-=it.price;
+  if(it.type==='den'){state.rex.denItems.push({id:uid('d'),emo:it.emo,x:100+Math.random()*260,y:100+Math.random()*120});toast(`Added ${it.name} to Rex’s Den!`);}
+  else if(it.type==='sticker'){state.stickers.push({emo:it.emo,x:140+Math.random()*200,y:120+Math.random()*200});renderStickers();toast(`Placed ${it.name} on desktop!`);}
+  else if(it.type==='outfit'){if(!state.avatarCfg.ownedOutfits.includes(it.id))state.avatarCfg.ownedOutfits.push(it.id);toast(`Unlocked ${it.name}!`);}
+  else if(it.type==='util'){toast('Streak freeze added! ❄️');}
+  saveAll();updateHUD();renderWindow('shop');
+}
+function spinGacha(){
+  if(state.shells<20){toast('Need 20 shells to spin 🎰');return;}
+  state.shells-=20;
+  const pool=['🌺','🐬','🎀','⭐','🦋','🍹','✨'];
+  const emo=pool[Math.floor(Math.random()*pool.length)];
+  state.stickers.push({emo,x:160+Math.random()*180,y:140+Math.random()*180});
+  renderStickers();saveAll();updateHUD();renderWindow('shop');
+  toast(`🎉 Gachapon drop: ${emo} desktop sticker!`);
+}
+
+/* ---------- HABITS, AVATAR & CANONS ---------- */
+function htmlHabits(){
+  const d=todayISO(),log=state.habitLogs[d]||{};
+  return `<div class="sub">Ticking habits syncs directly with Rex! 3 in a row = Fever Combo 🔥</div>`+
+    state.habits.map(h=>`<label class="chk ${log[h.id]?'done':''}"><input type="checkbox" ${log[h.id]?'checked':''} onchange="toggleHabit('${h.id}')"><span><b>${h.emoji} ${h.label}</b><br><span style="font-size:11px;color:#8a5f80">${h.sub}</span></span><span class="pill">+${h.xp}</span></label>`).join('');
+}
+
+function htmlAvatar(){
+  const outfits=[['default','Casual Tee'],['out_floral','Flower Denim Mini'],['out_rhine','Rhinestone Flares'],['out_ruffle','Pink Ruffle Skirt'],['out_yellow','Butter Lace Cami']];
+  const oBtns=outfits.map(([id,n])=>{const has=state.avatarCfg.ownedOutfits.includes(id);return `<button class="mini ${state.avatarCfg.outfit===id?'hot':''}" ${has?'':'disabled'} onclick="state.avatarCfg.outfit='${id}';saveAll();renderWindow('avatar')">${n}${has?'':' 🔒'}</button>`;}).join('');
+  return `<div style="text-align:center;margin-bottom:8px"><canvas id="avatarPreview" width="140" height="140" style="background:#fff0f8;border-radius:16px;border:2px solid #ff9fd2;image-rendering:pixelated"></canvas></div>
+    <div class="pixel-title">Hairstyle</div><div class="row wrap" style="margin-bottom:8px">
+      ${['curls','bun','pigtails'].map(s=>`<button class="mini ${state.avatarCfg.hairStyle===s?'hot':''}" onclick="state.avatarCfg.hairStyle='${s}';saveAll();renderWindow('avatar')">${s}</button>`).join('')}
+    </div>
+    <div class="pixel-title">Y2K Outfits (Unlock via Shop or Showers!)</div><div class="row wrap" style="gap:5px">${oBtns}</div>`;
+}
+function drawAvatarPreview(){
+  const c=document.getElementById('avatarPreview');if(!c)return;
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,140,140);drawAvatarSprite(ctx,70,90,state.avatarCfg);
+}
+
+function htmlCanon(){
+  return `<div class="card cyan"><b>Phase 1 (Dec 29 2026 – Sep 1 2027)</b><br>Home Composite Pear Build · Nail Reset &amp; Seal · Hair Foundation · Left/Right Split Range</div>
+    <div class="card yellow"><b>Phase 2 (Sep 2 2027 – Sep 1 2028)</b><br>Gym Transition &amp; Calisthenics Base · Length Accumulation · Active Split Control</div>
+    <div class="card green"><b>Phase 3 (Sep 2 2028 – Aug 31 2029)</b><br>11-Line Abs Refinement · Peak Nails (6–8mm) · Final Hair Landmarks · Active Wall Splits</div>`;
+}
+function htmlNails(){
+  return `<div class="card cyan"><b>Target (19 Aug 2029):</b> 6–8 mm avg free edge (min 5 mm), cuticle 5/5, strength 4.5–5/5, peel/snag 0–1/mo.</div>
+    <div class="card"><b>Non-Negotiables:</b> Cuticle oil 2×/day · Hand cream after water · Gloves for dishes · File one direction weekly · No biting/picking.</div>`;
+}
+function htmlFlex(){
+  return `<div class="card cyan"><b>Baseline:</b> L split ~15 cm clearance · R split 0 cm · Target: Active wall split both legs, 0/10 pain by 19 Aug 2029.</div>
+    <div class="card"><b>Schedule:</b> Mon/Wed/Fri 20–30 min split + end-range strength · Daily 5–10 min mobility · 5 min warm-up always.</div>`;
+}
+function htmlHair(){
+  return `<div class="card cyan"><b>Target (19 Aug 2029):</b> ~28–37 cm retained (wet/stretched hip to upper-mid glutes; dry gel waist to hip bone).</div>
+    <div class="card"><b>Schedule:</b> Mon full wash + coconut pre-poo ends · Wed &amp; Fri/Sat sweat co-wash · 100% dry before 20:30 · Satin bonnet.</div>`;
+}
+function htmlBody(){
+  return `<div class="card cyan"><b>Baseline (Dec 2026):</b> 160 cm · 53.5 kg · Waist 66.0 cm · Glutes 90.0 cm · Side proj 13.0 cm · WHR 0.733.</div>
+    <div class="card"><b>Split:</b> Mon Rest · Tue Heavy Lower A · Wed Upper/Push-up · Thu Pump Lower · Fri Heavy Lower B · Sat Upper · Sun Pump Lower.</div>`;
+}
+
+/* ---------- ANIMATION LOOP & HUD ---------- */
+function loop(){
+  animTick++;
+  const wc=document.getElementById('rexWidgetCanvas');
+  if(wc&&state){
+    const ctx=wc.getContext('2d');ctx.clearRect(0,0,wc.width,wc.height);
+    const st=rexStageInfo();
+    drawRexSprite(ctx,68,66,st.scale*0.85,state.rex.action,animTick,st.n);
+    document.getElementById('rexWidgetStage').textContent=st.name;
+    document.getElementById('rexWidgetMood').textContent=`${state.rex.action==='sleep'?'💤 sleeping':state.rex.action==='swim'?'💧 splashing':state.rex.action==='hunt'?'🦋 hunting!':'♥ happy'} · ${state.rex.mood}%`;
+  }
+  const dc=document.getElementById('denCanvas');
+  if(dc&&state){
+    const ctx=dc.getContext('2d');
+    const t=TERRITORIES.find(x=>x.id===state.rex.territory)||TERRITORIES[0];
+    const g=ctx.createLinearGradient(0,0,0,dc.height);
+    g.addColorStop(0,t.bg[0]);g.addColorStop(0.55,t.bg[1]);g.addColorStop(1,t.bg[2]);
+    ctx.fillStyle=g;ctx.fillRect(0,0,dc.width,dc.height);
+    // Den items
+    ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    state.rex.denItems.forEach(it=>ctx.fillText(it.emo,it.x,it.y));
+    // Avatar & Rex
+    drawAvatarSprite(ctx,state.avatarCfg.x,state.avatarCfg.y,state.avatarCfg);
+    drawRexSprite(ctx,state.rex.x,state.rex.y,rexStageInfo().scale,state.rex.action,animTick,rexStageInfo().n);
+  }
+  requestAnimationFrame(loop);
+}
+
+function updateHUD(){
+  if(!state)return;
+  const lvl=Math.floor(state.xp/LVL_XP)+1;
+  document.getElementById('trayStreak').textContent=`🔥 ${state.streak}`;
+  document.getElementById('trayShells').textContent=`🐚 ${state.shells}`;
+  document.getElementById('trayLevel').textContent=`Lv ${lvl}`;
+  document.getElementById('startLevelTag').textContent=`Lv ${lvl}`;
+  document.getElementById('startHi').textContent=`✿ ${state.name}`;
+  const d=document.getElementById('desktop');
+  d.classList.toggle('theme-hibiscus',state.theme!=='lagoon');
+  d.classList.toggle('theme-lagoon',state.theme==='lagoon');
+}
+
+const OS={
+  toggleStart:()=>document.getElementById('startMenu').classList.toggle('open'),
+  toggleTheme:()=>{state.theme=state.theme==='lagoon'?'hibiscus':'lagoon';saveAll();updateHUD();toast(`Switched to ${state.theme} theme! 🎨`);},
+  resetLayout:()=>{state.iconPos={};state.winPos={};saveAll();buildIconsAndStart();toast('Icons reset!');},
+  exportData:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='summeros-rex-backup.json';a.click();},
+  logout:()=>{localStorage.removeItem(CURRENT_KEY);location.reload();}
+};
+window.OS=OS;
+
+function enterApp(isNew){
+  state=accounts[currentUser].profile;
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('desktop').classList.add('on');
+  // Place daily hidden trinket
+  const ht=document.getElementById('hiddenTrinket');
+  if(state.hiddenClaimDate===todayISO())ht.style.display='none';
+  else{ht.style.left=(20+Math.random()*65)+'vw';ht.style.top=(12+Math.random()*60)+'vh';}
+  // Petals
+  document.getElementById('petals').innerHTML=Array.from({length:8}).map((_,i)=>`<span class="petal" style="left:${Math.random()*100}vw;animation-duration:${14+Math.random()*10}s;animation-delay:-${i*2}s">${i%2?'🌺':'✨'}</span>`).join('');
+  buildIconsAndStart();updateHUD();
+  if(isNew||!state.introDone)startIntro();
+  else openWindow('dashboard');
+  setInterval(()=>{const n=new Date();document.getElementById('clockBox').textContent=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;},1000);
+  loop();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  buildAvatarPicker();
+  if(currentUser&&accounts[currentUser])enterApp(false);
+  else document.getElementById('authScreen').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
