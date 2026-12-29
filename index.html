@@ -1661,7 +1661,6 @@ function addTier(id){state.subjectCanon[id].tiers.push({id:uid('t'),name:'New Ti
 function deleteTier(id,tid){state.subjectCanon[id].tiers=state.subjectCanon[id].tiers.filter(x=>x.id!==tid);saveAll();renderWindow(id);}
 function saveNote(id,v){state.notes[id]=v;saveAll();}
 /* === END OF PART 1 — PASTE PART 2 DIRECTLY BELOW === */
-``````javascript
 /* ---------- BODY / FACE / HAIR / MINDSET / KNOWLEDGE ---------- */
 function htmlBody(){
   const s=state.subjectCanon.body;
